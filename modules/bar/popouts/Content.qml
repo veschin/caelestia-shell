@@ -137,8 +137,8 @@ Item {
         }
 
         Popout {
-            name: "claude"
-            sourceComponent: ClaudePopout {}
+            name: "ailimits"
+            sourceComponent: AIPopout {}
         }
 
         Popout {

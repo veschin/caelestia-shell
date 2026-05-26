@@ -312,7 +312,7 @@ StyledRect {
 
         // Claude API limits
         WrappedLoader {
-            name: "claude"
+            name: "ailimits"
             active: Config.bar.status.showClaude !== false
 
             sourceComponent: Item {
