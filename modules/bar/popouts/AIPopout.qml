@@ -12,13 +12,15 @@ import QtQuick.Layouts
 ColumnLayout {
     id: root
 
-    property real cFive: -1
-    property real cSeven: -1
-    property string cFiveR: ""
-    property string cSevenR: ""
-    property string cSub: ""
-    property string cTier: ""
-    property string cErr: ""
+    /*
+    property real cFive: -1;
+    property real cSeven: -1;
+    property string cFiveR: "";
+    property string cSevenR: "";
+    property string cSub: "";
+    property string cTier: "";
+    property string cErr: "";
+    */
 
     property real zPri: -1
     property real zSec: -1
@@ -37,11 +39,37 @@ ColumnLayout {
     property string xSecL: "weekly"
     property string xSub: ""
     property string xErr: ""
+    property real x2Pri: -1
+    property real x2Sec: -1
+    property string x2PriR: ""
+    property string x2SecR: ""
+    property string x2PriL: "5-hour"
+    property string x2SecL: "weekly"
+    property string x2Sub: ""
+    property string x2Err: ""
 
-    property int claudeRun: 0
+    property real kPri: -1
+    property real kSec: -1
+    property string kPriR: ""
+    property string kSecR: ""
+    property string kPriL: "5-hour"
+    property string kSecL: "weekly"
+    property string kSub: ""
+    property string kErr: ""
+
+    property real oPri: -1
+    property real oSec: -1
+    property string oPriR: ""
+    property string oSecR: ""
+    property string oPriL: "5-hour"
+    property string oSecL: "weekly"
+    property string oSub: ""
+    property string oErr: ""
+
+    /* property int claudeRun: 0; */
     property int glmRun: 0
 
-    readonly property string claudePill: root.cSub
+    /* readonly property string claudePill: root.cSub; */
 
     function colorFor(util: real): color {
         if (util < 0)
@@ -69,6 +97,7 @@ ColumnLayout {
         return m + "m";
     }
 
+    /*
     function parseClaude(raw: string): void {
         try {
             const d = JSON.parse(raw);
@@ -87,6 +116,7 @@ ColumnLayout {
             root.cTier = d.rateTier || "";
         } catch (e) {}
     }
+    */
 
     function parseZai(raw: string): void {
         try {
@@ -128,10 +158,70 @@ ColumnLayout {
         } catch (e) {}
     }
 
+    function parseCodex2(raw: string): void {
+        try {
+            const d = JSON.parse(raw);
+            if (d.error) {
+                root.x2Err = d.error;
+                root.x2Pri = -1;
+                root.x2Sec = -1;
+                return;
+            }
+            root.x2Err = "";
+            root.x2Pri = d.primary ? d.primary.utilization : -1;
+            root.x2Sec = d.secondary ? d.secondary.utilization : -1;
+            root.x2PriR = d.primary ? (d.primary.resets_at ?? "") : "";
+            root.x2SecR = d.secondary ? (d.secondary.resets_at ?? "") : "";
+            root.x2PriL = (d.primary && d.primary.label) || "5-hour";
+            root.x2SecL = (d.secondary && d.secondary.label) || "weekly";
+            root.x2Sub = d.subscription || "";
+        } catch (e) {}
+    }
+
+    function parseKimi(raw: string): void {
+        try {
+            const d = JSON.parse(raw);
+            if (d.error) {
+                root.kErr = d.error;
+                root.kPri = -1;
+                root.kSec = -1;
+                return;
+            }
+            root.kErr = "";
+            root.kPri = d.primary ? d.primary.utilization : -1;
+            root.kSec = d.secondary ? d.secondary.utilization : -1;
+            root.kPriR = d.primary ? (d.primary.resets_at ?? "") : "";
+            root.kSecR = d.secondary ? (d.secondary.resets_at ?? "") : "";
+            root.kPriL = (d.primary && d.primary.label) || "5-hour";
+            root.kSecL = (d.secondary && d.secondary.label) || "weekly";
+            root.kSub = d.subscription || "";
+        } catch (e) {}
+    }
+
+    function parseOpenCode(raw: string): void {
+        try {
+            const d = JSON.parse(raw);
+            if (d.error) {
+                root.oErr = d.error;
+                root.oPri = -1;
+                root.oSec = -1;
+                return;
+            }
+            root.oErr = "";
+            root.oPri = d.primary ? d.primary.utilization : -1;
+            root.oSec = d.secondary ? d.secondary.utilization : -1;
+            root.oPriR = d.primary ? (d.primary.resets_at ?? "") : "";
+            root.oSecR = d.secondary ? (d.secondary.resets_at ?? "") : "";
+            root.oPriL = (d.primary && d.primary.label) || "5-hour";
+            root.oSecL = (d.secondary && d.secondary.label) || "weekly";
+            root.oSub = d.subscription || "";
+        } catch (e) {}
+    }
+
     function parseActivity(raw: string): void {
         try {
             const d = JSON.parse(raw);
-            root.claudeRun = d.claude?.active ?? 0;
+            // Claude activity is intentionally disabled.
             root.glmRun = d.glm?.active ?? 0;
         } catch (e) {}
     }
@@ -139,12 +229,14 @@ ColumnLayout {
     width: 220
     spacing: Tokens.spacing.large
 
+    /*
     FileView {
         path: Quickshell.env("HOME") + "/.cache/claude-limits.json"
         onLoaded: root.parseClaude(text())
         watchChanges: true
         onFileChanged: reload()
     }
+    */
 
     FileView {
         path: Quickshell.env("HOME") + "/.cache/zai-limits.json"
@@ -161,12 +253,34 @@ ColumnLayout {
     }
 
     FileView {
+        path: Quickshell.env("HOME") + "/.cache/codex1-limits.json"
+        onLoaded: root.parseCodex2(text())
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
+    FileView {
+        path: Quickshell.env("HOME") + "/.cache/kimi-code-limits.json"
+        onLoaded: root.parseKimi(text())
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
+    FileView {
+        path: Quickshell.env("HOME") + "/.cache/opencode-go-limits.json"
+        onLoaded: root.parseOpenCode(text())
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
+    FileView {
         path: Quickshell.env("HOME") + "/.cache/agents-activity.json"
         onLoaded: root.parseActivity(text())
         watchChanges: true
         onFileChanged: reload()
     }
 
+    /*
     Process {
         id: claudeProc
         command: ["bash", Quickshell.env("HOME") + "/.local/bin/claude-limits.sh"]
@@ -174,21 +288,11 @@ ColumnLayout {
             onStreamFinished: root.parseClaude(text)
         }
     }
+    */
 
     Process {
-        id: zaiProc
-        command: ["bash", Quickshell.env("HOME") + "/.local/bin/zai-limits.sh"]
-        stdout: StdioCollector {
-            onStreamFinished: root.parseZai(text)
-        }
-    }
-
-    Process {
-        id: codexProc
-        command: ["bash", Quickshell.env("HOME") + "/.local/bin/codex-limits.sh"]
-        stdout: StdioCollector {
-            onStreamFinished: root.parseCodex(text)
-        }
+        id: usageProc
+        command: ["bash", Quickshell.env("HOME") + "/.local/bin/omp-usage-refresh.sh"]
     }
 
     Process {
@@ -197,9 +301,8 @@ ColumnLayout {
     }
 
     Component.onCompleted: {
-        claudeProc.running = true;
-        zaiProc.running = true;
-        codexProc.running = true;
+        // claudeProc.running = true;
+        usageProc.running = true;
         activityProc.running = true;
     }
 
@@ -208,9 +311,9 @@ ColumnLayout {
         repeat: true
         interval: 300000
         onTriggered: {
-            claudeProc.running = true;
-            zaiProc.running = true;
-            codexProc.running = true;
+            // claudeProc.running = true;
+            // zaiProc.running = true;
+            usageProc.running = true;
         }
     }
 
@@ -229,6 +332,10 @@ ColumnLayout {
         required property string reset
 
         spacing: Tokens.spacing.smaller
+        implicitWidth: 56
+        Layout.preferredWidth: 56
+        Layout.minimumWidth: 56
+        Layout.maximumWidth: 56
 
         Item {
             Layout.alignment: Qt.AlignHCenter
@@ -258,91 +365,29 @@ ColumnLayout {
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+            Layout.maximumWidth: 56
             text: gauge.label
             font.pointSize: Tokens.font.size.smaller
             color: Colours.palette.m3onSurfaceVariant
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            horizontalAlignment: Text.AlignHCenter
         }
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+            Layout.maximumWidth: 56
             Layout.preferredHeight: implicitHeight
             text: gauge.reset.length > 0 ? root.formatReset(gauge.reset) : ""
             font.pointSize: Tokens.font.size.smaller
             font.family: Tokens.font.family.mono
             color: Colours.palette.m3onSurfaceVariant
+            elide: Text.ElideRight
         }
     }
 
-    component InstancesGauge: ColumnLayout {
-        id: gauge
-
-        required property int count
-        required property bool tracked
-
-        readonly property color accent: !tracked ? Colours.palette.m3onSurfaceVariant : (count > 0 ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant)
-
-        spacing: Tokens.spacing.smaller
-
-        Item {
-            Layout.alignment: Qt.AlignHCenter
-            implicitWidth: 56
-            implicitHeight: 56
-
-            CircularProgress {
-                id: ring
-                anchors.fill: parent
-                value: gauge.tracked && gauge.count > 0 ? 1 : 0
-                strokeWidth: 4
-                fgColour: gauge.accent
-                bgColour: Colours.palette.m3surfaceContainerHighest
-
-                Behavior on value {
-                    Anim {}
-                }
-
-                SequentialAnimation on opacity {
-                    running: gauge.tracked && gauge.count > 0
-                    loops: Animation.Infinite
-                    alwaysRunToEnd: true
-
-                    Anim {
-                        from: 1
-                        to: 0.55
-                        duration: 1400
-                    }
-                    Anim {
-                        from: 0.55
-                        to: 1
-                        duration: 1400
-                    }
-                }
-            }
-
-            StyledText {
-                anchors.centerIn: parent
-                text: gauge.tracked ? gauge.count : "-"
-                font.pointSize: Tokens.font.size.normal
-                font.weight: 500
-                color: gauge.accent
-            }
-        }
-
-        StyledText {
-            Layout.alignment: Qt.AlignHCenter
-            text: "inst"
-            font.pointSize: Tokens.font.size.smaller
-            color: Colours.palette.m3onSurfaceVariant
-        }
-
-        StyledText {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredHeight: implicitHeight
-            text: ""
-            font.pointSize: Tokens.font.size.smaller
-            font.family: Tokens.font.family.mono
-            color: Colours.palette.m3onSurfaceVariant
-        }
-    }
 
     component ServiceRow: ColumnLayout {
         id: row
@@ -356,8 +401,6 @@ ColumnLayout {
         required property string sLabel
         required property string pReset
         required property string sReset
-        property int activeRun: 0
-        property bool activityTracked: true
 
         Layout.alignment: Qt.AlignHCenter
         Layout.fillWidth: true
@@ -365,17 +408,22 @@ ColumnLayout {
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: Tokens.spacing.normal
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.smaller
 
             StyledText {
+                Layout.minimumWidth: 0
+                Layout.fillWidth: true
+                Layout.maximumWidth: 140
                 text: row.title
                 font.weight: 500
                 font.pointSize: Tokens.font.size.normal
                 color: Colours.palette.m3onSurface
+                elide: Text.ElideRight
             }
 
             StyledRect {
-                visible: row.pill.length > 0
+                visible: row.pill.length > 0 && row.pill !== row.title
                 color: Colours.palette.m3secondaryContainer
                 radius: height / 2
                 implicitWidth: pillText.implicitWidth + Tokens.spacing.normal * 2
@@ -407,6 +455,7 @@ ColumnLayout {
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
             spacing: Tokens.spacing.normal
 
             LimitGauge {
@@ -421,13 +470,10 @@ ColumnLayout {
                 reset: row.sReset
             }
 
-            InstancesGauge {
-                count: row.activeRun
-                tracked: row.activityTracked
-            }
         }
     }
 
+    /*
     ServiceRow {
         title: qsTr("Claude Code")
         pill: root.claudePill
@@ -441,6 +487,7 @@ ColumnLayout {
         activeRun: root.claudeRun
         activityTracked: true
     }
+    */
 
     ServiceRow {
         title: qsTr("Z.AI Coding")
@@ -452,8 +499,30 @@ ColumnLayout {
         sLabel: root.zSecL
         pReset: root.zPriR
         sReset: root.zSecR
-        activeRun: root.glmRun
-        activityTracked: true
+    }
+
+    ServiceRow {
+        title: qsTr("Kimi Code")
+        pill: root.kSub
+        err: root.kErr
+        pUtil: root.kPri
+        sUtil: root.kSec
+        pLabel: root.kPriL
+        sLabel: root.kSecL
+        pReset: root.kPriR
+        sReset: root.kSecR
+    }
+
+    ServiceRow {
+        title: qsTr("OpenCode Go")
+        pill: root.oSub
+        err: root.oErr
+        pUtil: root.oPri
+        sUtil: root.oSec
+        pLabel: root.oPriL
+        sLabel: root.oSecL
+        pReset: root.oPriR
+        sReset: root.oSecR
     }
 
     ServiceRow {
@@ -466,7 +535,17 @@ ColumnLayout {
         sLabel: root.xSecL
         pReset: root.xPriR
         sReset: root.xSecR
-        activeRun: 0
-        activityTracked: false
+    }
+
+    ServiceRow {
+        title: qsTr("Codex / ChatGPT")
+        pill: root.x2Sub
+        err: root.x2Err
+        pUtil: root.x2Pri
+        sUtil: root.x2Sec
+        pLabel: root.x2PriL
+        sLabel: root.x2SecL
+        pReset: root.x2PriR
+        sReset: root.x2SecR
     }
 }
