@@ -7,6 +7,7 @@ import Caelestia.Config
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 ColumnLayout {
@@ -307,11 +308,15 @@ ColumnLayout {
                 font.pointSize: Tokens.font.body.small.pointSize * 0.83
                 color: serviceRow.error ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
                 elide: Text.ElideRight
-            }
 
-            Tooltip {
-                target: statusLabel
-                text: statusLabel.text
+                // upstream removed the Tooltip control in v2.3; native attached ToolTip instead
+                ToolTip.text: statusLabel.text
+                ToolTip.visible: statusHover.hovered
+                ToolTip.delay: 400
+
+                HoverHandler {
+                    id: statusHover
+                }
             }
         }
 

@@ -89,6 +89,67 @@ VALID_OMP_JSON=$(cat <<'END_JSON'
 END_JSON
 )
 
+# Post-transition Codex output: the general pool is weekly-only and Spark is
+# an additional weekly pool. The adapter must preserve the model qualifier.
+WEEKLY_CODEX_OMP_JSON=$(cat <<'END_JSON'
+{
+  "generatedAt": 1783945606471,
+  "reports": [
+    {
+      "provider": "openai-codex",
+      "fetchedAt": 1783945571781,
+      "limits": [
+        {
+          "id": "openai-codex:primary",
+          "label": "7 days",
+          "window": {
+            "id": "7d",
+            "label": "7 days",
+            "durationMs": 604800000,
+            "resetsAt": 1784540853000
+          },
+          "amount": {
+            "usedFraction": 0.16
+          }
+        },
+        {
+          "id": "openai-codex:spark:primary",
+          "label": "7 days (Spark)",
+          "window": {
+            "id": "7d",
+            "label": "7 days",
+            "durationMs": 604800000,
+            "resetsAt": 1784550129000
+          },
+          "amount": {
+            "usedFraction": 0
+          }
+        },
+        {
+          "id": "openai-codex:image:primary",
+          "label": "Image generation",
+          "window": {
+            "id": "7d",
+            "label": "7 days",
+            "durationMs": 604800000,
+            "resetsAt": 1784553729000
+          },
+          "amount": {
+            "usedFraction": 0.22
+          }
+        }
+      ],
+      "metadata": {
+        "planType": "prolite",
+        "allowed": true,
+        "limitReached": false
+      }
+    }
+  ]
+}
+END_JSON
+)
+
 # Malformed - no reports array / empty reports.
 EMPTY_OMP_JSON='{"generatedAt":0,"reports":[]}'
 
@@ -428,6 +489,28 @@ test_valid_limits() {
     assert_eq "secondary.label"       "7 days" "$sl"
     assert_eq "subscription"       "plus" "$sub"
     assert_eq "service"            "codex" "$svc"
+
+    rm -f "$fixture"
+}
+
+# Contract: additional Codex pools retain their model qualifier.
+test_weekly_codex_labels() {
+    echo "=== Test: weekly Codex and Spark labels ==="
+    local fixture
+    fixture=$(mktemp)
+    echo "$WEEKLY_CODEX_OMP_JSON" > "$fixture"
+    export OMP_FIXTURE="$fixture"
+
+    local output
+    output=$(bash "$CODE_LIMITS" 2>&1 || true)
+
+    assert_eq "weekly primary label" "7 days" "$(echo "$output" | jq -r '.primary.label')"
+    assert_eq "Spark pool label" "7 days (Spark)" "$(echo "$output" | jq -r '.secondary.label')"
+    assert_eq "weekly primary utilization" "16" "$(echo "$output" | jq -r '.primary.utilization')"
+    assert_eq "Spark utilization" "0" "$(echo "$output" | jq -r '.secondary.utilization')"
+    assert_eq "all provider limits retained" "3" "$(echo "$output" | jq -r '.limits | length')"
+    assert_eq "third pool label" "Image generation" "$(echo "$output" | jq -r '.limits[2].label')"
+    assert_eq "third pool utilization" "22" "$(echo "$output" | jq -r '.limits[2].utilization')"
 
     rm -f "$fixture"
 }
@@ -784,6 +867,7 @@ SCRIPT
 }
 
 run_test test_valid_limits
+run_test test_weekly_codex_labels
 run_test test_empty_reports
 run_test test_generic_zai
 run_test test_generic_kimi

@@ -6,6 +6,7 @@ import Caelestia.Config
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import QtQuick.Controls
 
 Item {
     id: root
@@ -16,6 +17,11 @@ Item {
     property bool isLoading: false
     property bool hovered: mouseArea.containsMouse
     property int tick: 0
+
+    // upstream removed the Tooltip control in v2.3; native attached ToolTip instead
+    ToolTip.text: root.tooltipStr
+    ToolTip.visible: root.hovered
+    ToolTip.delay: 400
 
     property color colour: {
         if (fiveHourUtil >= 80) return Colours.palette.m3error;
@@ -153,10 +159,6 @@ Item {
         }
     }
 
-    Tooltip {
-        target: root
-        text: root.tooltipStr
-    }
 
     Process {
         id: limitsProc

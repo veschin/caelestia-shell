@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -293,10 +294,10 @@ StyledRect {
                     }
                 }
 
-                Tooltip {
-                    target: claudeItem
-                    text: claudeItem.tooltipStr
-                }
+                // upstream removed the Tooltip control in v2.3; native attached ToolTip instead
+                ToolTip.text: claudeItem.tooltipStr
+                ToolTip.visible: mouseArea.containsMouse
+                ToolTip.delay: 400
 
                 FileView {
                     path: Quickshell.env("HOME") + "/.cache/claude-limits.json"
