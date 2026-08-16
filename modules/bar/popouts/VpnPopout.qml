@@ -31,7 +31,7 @@ ColumnLayout {
     readonly property color captionColor: shielded ? Colours.palette.m3primary
                                                    : Colours.palette.m3onSurfaceVariant
 
-    spacing: Tokens.spacing.larger
+    spacing: Tokens.spacing.large
     width: 240
 
     // --- Header (centered) ---
@@ -39,7 +39,7 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         text: qsTr("VPN status")
         font.weight: 500
-        font.pointSize: Tokens.font.size.normal
+        font.pointSize: Tokens.font.body.medium.pointSize
         color: Colours.palette.m3onSurface
     }
 
@@ -59,7 +59,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: root.heroIcon
                 color: root.heroFg
-                font.pointSize: Tokens.font.size.extraLarge
+                font.pointSize: Tokens.font.headline.medium.pointSize
             }
         }
 
@@ -67,7 +67,7 @@ ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             text: root.heroCaption
             font.weight: 500
-            font.pointSize: Tokens.font.size.small
+            font.pointSize: Tokens.font.label.small.pointSize
             color: root.captionColor
         }
     }
@@ -76,8 +76,8 @@ ColumnLayout {
     GridLayout {
         Layout.alignment: Qt.AlignHCenter
         columns: 3
-        rowSpacing: Tokens.spacing.normal
-        columnSpacing: Tokens.spacing.normal
+        rowSpacing: Tokens.spacing.medium
+        columnSpacing: Tokens.spacing.medium
 
         StyledRect {
             implicitWidth: 8
@@ -90,14 +90,14 @@ ColumnLayout {
 
         StyledText {
             text: "AmneziaVPN"
-            font.pointSize: Tokens.font.size.small
+            font.pointSize: Tokens.font.label.small.pointSize
             color: Colours.palette.m3onSurface
         }
 
         StyledText {
             Layout.alignment: Qt.AlignRight
             text: root.amneziaActive ? qsTr("active") : qsTr("off")
-            font.pointSize: Tokens.font.size.small
+            font.pointSize: Tokens.font.label.small.pointSize
             font.family: Tokens.font.family.mono
             font.weight: 500
             color: root.amneziaActive ? Colours.palette.m3primary
@@ -115,14 +115,14 @@ ColumnLayout {
 
         StyledText {
             text: "OpenConnect"
-            font.pointSize: Tokens.font.size.small
+            font.pointSize: Tokens.font.label.small.pointSize
             color: Colours.palette.m3onSurface
         }
 
         StyledText {
             Layout.alignment: Qt.AlignRight
             text: root.openconnectActive ? qsTr("active") : qsTr("off")
-            font.pointSize: Tokens.font.size.small
+            font.pointSize: Tokens.font.label.small.pointSize
             font.family: Tokens.font.family.mono
             font.weight: 500
             color: root.openconnectActive ? Colours.palette.m3primary
@@ -138,7 +138,7 @@ ColumnLayout {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.bottomMargin: Tokens.spacing.smaller
+            Layout.bottomMargin: Tokens.spacing.medium
             implicitHeight: 1
             color: Colours.palette.m3outlineVariant
             opacity: 0.5
@@ -146,11 +146,11 @@ ColumnLayout {
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: Tokens.spacing.normal
+            spacing: Tokens.spacing.medium
 
             StyledText {
                 text: root.externalIp
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 font.family: Tokens.font.family.mono
                 color: Colours.palette.m3onSurface
             }
@@ -159,15 +159,15 @@ ColumnLayout {
                 visible: root.country.length > 0
                 color: Colours.palette.m3secondaryContainer
                 radius: height / 2
-                implicitWidth: countryText.implicitWidth + Tokens.spacing.normal * 2
-                implicitHeight: countryText.implicitHeight + Tokens.spacing.smaller * 2
+                implicitWidth: countryText.implicitWidth + Tokens.spacing.medium * 2
+                implicitHeight: countryText.implicitHeight + Tokens.spacing.medium * 2
 
                 StyledText {
                     id: countryText
                     anchors.centerIn: parent
                     text: root.country
                     color: Colours.palette.m3onSecondaryContainer
-                    font.pointSize: Tokens.font.size.small
+                    font.pointSize: Tokens.font.label.small.pointSize
                     font.family: Tokens.font.family.mono
                     font.weight: 500
                 }
@@ -178,7 +178,7 @@ ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             visible: root.city.length > 0
             text: root.city
-            font.pointSize: Tokens.font.size.small
+            font.pointSize: Tokens.font.label.small.pointSize
             color: Colours.palette.m3onSurfaceVariant
         }
     }

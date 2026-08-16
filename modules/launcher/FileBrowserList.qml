@@ -14,7 +14,7 @@ StyledListView {
     id: root
 
     required property StyledTextField search
-    required property DrawerVisibilities visibilities
+    required property ScreenState screenState
 
     model: ScriptModel {
         id: model
@@ -35,7 +35,7 @@ StyledListView {
 
     highlightFollowsCurrentItem: false
     highlight: StyledRect {
-        radius: Tokens.rounding.normal
+        radius: Tokens.rounding.large
         color: Colours.palette.m3onSurface
         opacity: 0.08
 
@@ -57,7 +57,7 @@ StyledListView {
 
         FileItem {
             search: root.search
-            visibilities: root.visibilities
+            screenState: root.screenState
         }
     }
 

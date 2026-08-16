@@ -11,9 +11,9 @@ Popup {
     id: root
 
     property var entry: null
-    required property DrawerVisibilities visibilities
+    required property ScreenState screenState
 
-    padding: Tokens.padding.small
+    padding: Tokens.padding.extraSmall
     width: 220
 
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside | Popup.CloseOnPressOutsideParent
@@ -28,7 +28,7 @@ Popup {
 
     background: StyledRect {
         color: Colours.palette.m3surfaceContainer
-        radius: Tokens.rounding.normal
+        radius: Tokens.rounding.large
         border.width: 1
         border.color: Colours.palette.m3outlineVariant
     }
@@ -47,7 +47,7 @@ Popup {
             implicitHeight: 36
 
             StateLayer {
-                radius: Tokens.rounding.small
+                radius: Tokens.rounding.medium
                 onClicked: {
                     menuItem.triggered();
                     root.close();
@@ -56,20 +56,20 @@ Popup {
 
             Row {
                 anchors.fill: parent
-                anchors.leftMargin: Tokens.padding.normal
-                anchors.rightMargin: Tokens.padding.normal
-                spacing: Tokens.spacing.normal
+                anchors.leftMargin: Tokens.padding.medium
+                anchors.rightMargin: Tokens.padding.medium
+                spacing: Tokens.spacing.medium
 
                 MaterialIcon {
                     text: menuItem.iconName
-                    font.pointSize: Tokens.font.size.normal
+                    font.pointSize: Tokens.font.body.medium.pointSize
                     color: Colours.palette.m3onSurfaceVariant
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
                 StyledText {
                     text: menuItem.label
-                    font.pointSize: Tokens.font.size.small
+                    font.pointSize: Tokens.font.label.small.pointSize
                     color: Colours.palette.m3onSurface
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -105,7 +105,7 @@ Popup {
             onTriggered: {
                 const dir = root.entry.isDir ? root.entry.path : root.entry.parentDir;
                 FileBrowser.openTerminal(dir);
-                root.visibilities.launcher = false;
+                root.screenState.launcher = false;
             }
         }
 
@@ -115,7 +115,7 @@ Popup {
             onTriggered: {
                 const dir = root.entry.isDir ? root.entry.path : root.entry.parentDir;
                 Quickshell.execDetached(["xdg-open", dir]);
-                root.visibilities.launcher = false;
+                root.screenState.launcher = false;
             }
         }
 
@@ -124,7 +124,7 @@ Popup {
             iconName: "open_in_new"
             onTriggered: {
                 Quickshell.execDetached(["xdg-open", root.entry.path]);
-                root.visibilities.launcher = false;
+                root.screenState.launcher = false;
             }
             visible: root.entry ? !root.entry.isDir : false
         }

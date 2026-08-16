@@ -12,7 +12,7 @@ Item {
     id: root
 
     required property StyledTextField search
-    required property DrawerVisibilities visibilities
+    required property ScreenState screenState
 
     readonly property var currentList: state === "grid" ? gridLoader.item : listLoader.item
 
@@ -95,12 +95,12 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.leftMargin: Tokens.padding.normal
-        anchors.rightMargin: Tokens.padding.normal
+        anchors.leftMargin: Tokens.padding.medium
+        anchors.rightMargin: Tokens.padding.medium
 
         spacing: Tokens.spacing.small
-        topPadding: Tokens.padding.small
-        bottomPadding: Tokens.padding.small
+        topPadding: Tokens.padding.extraSmall
+        bottomPadding: Tokens.padding.extraSmall
 
         component FilterChip: StyledRect {
             id: chip
@@ -115,7 +115,7 @@ Item {
             border.width: 1
             border.color: active ? Colours.palette.m3secondary : Colours.palette.m3outline
 
-            implicitWidth: chipRow.implicitWidth + Tokens.padding.larger * 2
+            implicitWidth: chipRow.implicitWidth + Tokens.padding.medium * 2
             implicitHeight: 28
 
             Row {
@@ -126,14 +126,14 @@ Item {
                 MaterialIcon {
                     visible: chip.iconName !== ""
                     text: chip.iconName
-                    font.pointSize: Tokens.font.size.small
+                    font.pointSize: Tokens.font.label.small.pointSize
                     color: chip.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
                 StyledText {
                     text: chip.label
-                    font.pointSize: Tokens.font.size.small
+                    font.pointSize: Tokens.font.label.small.pointSize
                     font.weight: chip.active ? 500 : 400
                     color: chip.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                     anchors.verticalCenter: parent.verticalCenter
@@ -228,7 +228,7 @@ Item {
 
             sourceComponent: FileBrowserList {
                 search: root.search
-                visibilities: root.visibilities
+                screenState: root.screenState
             }
         }
 
@@ -239,7 +239,7 @@ Item {
             anchors.fill: parent
 
             sourceComponent: FileBrowserGrid {
-                visibilities: root.visibilities
+                screenState: root.screenState
             }
         }
 
@@ -249,7 +249,7 @@ Item {
             opacity: root.currentList?.count === 0 ? 1 : 0
             scale: root.currentList?.count === 0 ? 1 : 0.5
 
-            spacing: Tokens.spacing.normal
+            spacing: Tokens.spacing.medium
             padding: Tokens.padding.large
 
             anchors.horizontalCenter: parent.horizontalCenter
@@ -258,7 +258,7 @@ Item {
             MaterialIcon {
                 text: "folder_open"
                 color: Colours.palette.m3onSurfaceVariant
-                font.pointSize: Tokens.font.size.extraLarge
+                font.pointSize: Tokens.font.headline.medium.pointSize
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -268,14 +268,14 @@ Item {
                 StyledText {
                     text: qsTr("Empty directory")
                     color: Colours.palette.m3onSurfaceVariant
-                    font.pointSize: Tokens.font.size.larger
+                    font.pointSize: Tokens.font.body.large.pointSize
                     font.weight: 500
                 }
 
                 StyledText {
                     text: qsTr("Nothing here")
                     color: Colours.palette.m3onSurfaceVariant
-                    font.pointSize: Tokens.font.size.normal
+                    font.pointSize: Tokens.font.body.medium.pointSize
                 }
             }
 
@@ -286,7 +286,7 @@ Item {
 
     FileContextMenu {
         id: contextMenu
-        visibilities: root.visibilities
+        screenState: root.screenState
     }
 
     Connections {

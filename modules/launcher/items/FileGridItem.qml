@@ -13,10 +13,10 @@ Item {
     id: root
 
     required property var modelData
-    required property DrawerVisibilities visibilities
+    required property ScreenState screenState
 
-    readonly property real itemMargin: Tokens.spacing.normal / 2
-    readonly property real itemRadius: Tokens.rounding.normal
+    readonly property real itemMargin: Tokens.spacing.medium / 2
+    readonly property real itemRadius: Tokens.rounding.large
 
     width: GridView.view?.cellWidth ?? 160
     height: GridView.view?.cellHeight ?? 140
@@ -45,7 +45,7 @@ Item {
                 FileBrowser.fileActivated(entry);
             } else {
                 FileBrowser.openFile(entry.path);
-                root.visibilities.launcher = false;
+                root.screenState.launcher = false;
             }
         }
     }
@@ -109,7 +109,7 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
 
-            implicitHeight: filenameText.implicitHeight + Tokens.padding.normal * 1.5
+            implicitHeight: filenameText.implicitHeight + Tokens.padding.medium * 1.5
 
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "transparent" }
@@ -127,12 +127,12 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.leftMargin: Tokens.padding.normal + root.itemMargin
-        anchors.rightMargin: Tokens.padding.normal + root.itemMargin
-        anchors.bottomMargin: Tokens.padding.small + root.itemMargin
+        anchors.leftMargin: Tokens.padding.medium + root.itemMargin
+        anchors.rightMargin: Tokens.padding.medium + root.itemMargin
+        anchors.bottomMargin: Tokens.padding.extraSmall + root.itemMargin
 
         text: root.modelData?.name ?? ""
-        font.pointSize: Tokens.font.size.smaller
+        font.pointSize: Tokens.font.body.small.pointSize
         font.weight: 500
         color: (root.modelData?.isImage ?? false) ? "white" : Colours.palette.m3onSurface
         elide: Text.ElideMiddle

@@ -16,12 +16,12 @@ ColumnLayout {
     readonly property int currMonth: currentDate.getMonth()
     readonly property int currYear: currentDate.getFullYear()
 
-    spacing: Tokens.spacing.normal
+    spacing: Tokens.spacing.medium
 
     StyledText {
         text: Time.format("HH:mm:ss")
         font.family: Tokens.font.family.mono
-        font.pointSize: Tokens.font.size.large
+        font.pointSize: Tokens.font.title.medium.pointSize
         font.weight: 500
         color: Colours.palette.m3primary
     }
@@ -38,7 +38,7 @@ ColumnLayout {
 
         Item {
             implicitWidth: implicitHeight
-            implicitHeight: prevIcon.implicitHeight + Tokens.padding.small * 2
+            implicitHeight: prevIcon.implicitHeight + Tokens.padding.extraSmall * 2
 
             StateLayer {
                 radius: Tokens.rounding.full
@@ -51,14 +51,14 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: "chevron_left"
                 color: Colours.palette.m3onSurfaceVariant
-                font.pointSize: Tokens.font.size.normal
+                font.pointSize: Tokens.font.body.medium.pointSize
                 font.weight: 700
             }
         }
 
         Item {
             Layout.fillWidth: true
-            implicitHeight: monthLabel.implicitHeight + Tokens.padding.small * 2
+            implicitHeight: monthLabel.implicitHeight + Tokens.padding.extraSmall * 2
 
             StateLayer {
                 radius: Tokens.rounding.full
@@ -75,7 +75,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: grid.title
                 color: Colours.palette.m3primary
-                font.pointSize: Tokens.font.size.normal
+                font.pointSize: Tokens.font.body.medium.pointSize
                 font.weight: 500
                 font.capitalization: Font.Capitalize
             }
@@ -83,7 +83,7 @@ ColumnLayout {
 
         Item {
             implicitWidth: implicitHeight
-            implicitHeight: nextIcon.implicitHeight + Tokens.padding.small * 2
+            implicitHeight: nextIcon.implicitHeight + Tokens.padding.extraSmall * 2
 
             StateLayer {
                 radius: Tokens.rounding.full
@@ -96,7 +96,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: "chevron_right"
                 color: Colours.palette.m3onSurfaceVariant
-                font.pointSize: Tokens.font.size.normal
+                font.pointSize: Tokens.font.body.medium.pointSize
                 font.weight: 700
             }
         }
@@ -132,7 +132,7 @@ ColumnLayout {
             required property var model
 
             implicitWidth: implicitHeight
-            implicitHeight: dayText.implicitHeight + Tokens.padding.small * 2
+            implicitHeight: dayText.implicitHeight + Tokens.padding.extraSmall * 2
 
             StyledRect {
                 anchors.centerIn: parent
@@ -158,7 +158,7 @@ ColumnLayout {
                     return Colours.palette.m3onSurfaceVariant;
                 }
                 opacity: dayItem.model.today || dayItem.model.month === grid.month ? 1 : 0.4
-                font.pointSize: Tokens.font.size.normal
+                font.pointSize: Tokens.font.body.medium.pointSize
                 font.weight: dayItem.model.today ? 700 : 500
             }
         }

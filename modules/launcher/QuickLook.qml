@@ -16,7 +16,7 @@ FocusScope {
     property list<var> images: []
     property int currentIndex: 0
     required property StyledTextField searchField
-    required property DrawerVisibilities visibilities
+    required property ScreenState screenState
 
     visible: active
     focus: active
@@ -89,14 +89,14 @@ FocusScope {
 
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: Tokens.padding.normal
+        anchors.bottomMargin: Tokens.padding.medium
 
         spacing: Tokens.spacing.small
 
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.images[root.currentIndex]?.name ?? ""
-            font.pointSize: Tokens.font.size.normal
+            font.pointSize: Tokens.font.body.medium.pointSize
             font.weight: 500
             color: Colours.palette.m3onSurface
         }
@@ -104,7 +104,7 @@ FocusScope {
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.images.length > 0 ? `${root.currentIndex + 1} / ${root.images.length}` : ""
-            font.pointSize: Tokens.font.size.small
+            font.pointSize: Tokens.font.label.small.pointSize
             color: Colours.palette.m3outline
         }
     }
@@ -124,7 +124,7 @@ FocusScope {
     Keys.onReturnPressed: {
         if (images.length > 0) {
             FileBrowser.openFile(images[currentIndex].path);
-            visibilities.launcher = false;
+            screenState.launcher = false;
         }
     }
 

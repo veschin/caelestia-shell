@@ -63,7 +63,7 @@ ColumnLayout {
         } catch (e) {}
     }
 
-    spacing: Tokens.spacing.larger
+    spacing: Tokens.spacing.large
     width: 240
 
     FileView {
@@ -92,13 +92,13 @@ ColumnLayout {
     // --- Header (centered: title + pill stacked) ---
     ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
-        spacing: Tokens.spacing.smaller
+        spacing: Tokens.spacing.medium
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             text: qsTr("Claude Code")
             font.weight: 500
-            font.pointSize: Tokens.font.size.normal
+            font.pointSize: Tokens.font.body.medium.pointSize
             color: Colours.palette.m3onSurface
         }
 
@@ -107,15 +107,15 @@ ColumnLayout {
             visible: root.pillLabel.length > 0
             color: Colours.palette.m3secondaryContainer
             radius: height / 2
-            implicitWidth: pillText.implicitWidth + Tokens.spacing.normal * 2
-            implicitHeight: pillText.implicitHeight + Tokens.spacing.smaller * 2
+            implicitWidth: pillText.implicitWidth + Tokens.spacing.medium * 2
+            implicitHeight: pillText.implicitHeight + Tokens.spacing.medium * 2
 
             StyledText {
                 id: pillText
                 anchors.centerIn: parent
                 text: root.pillLabel
                 color: Colours.palette.m3onSecondaryContainer
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 font.family: Tokens.font.family.mono
                 font.weight: 500
             }
@@ -148,7 +148,7 @@ ColumnLayout {
                 StyledText {
                     anchors.centerIn: parent
                     text: root.fiveHourUtil >= 0 ? Math.round(root.fiveHourUtil) + "%" : "-"
-                    font.pointSize: Tokens.font.size.larger
+                    font.pointSize: Tokens.font.body.large.pointSize
                     font.weight: 500
                     color: root.colorFor(root.fiveHourUtil)
                 }
@@ -157,7 +157,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: qsTr("5-hour")
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 color: Colours.palette.m3onSurface
             }
 
@@ -165,7 +165,7 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignHCenter
                 visible: root.fiveHourReset.length > 0
                 text: qsTr("in ") + root.formatReset(root.fiveHourReset)
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 font.family: Tokens.font.family.mono
                 color: Colours.palette.m3onSurfaceVariant
             }
@@ -192,7 +192,7 @@ ColumnLayout {
                 StyledText {
                     anchors.centerIn: parent
                     text: root.sevenDayUtil >= 0 ? Math.round(root.sevenDayUtil) + "%" : "-"
-                    font.pointSize: Tokens.font.size.larger
+                    font.pointSize: Tokens.font.body.large.pointSize
                     font.weight: 500
                     color: root.colorFor(root.sevenDayUtil)
                 }
@@ -201,7 +201,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: qsTr("7-day")
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 color: Colours.palette.m3onSurface
             }
 
@@ -209,7 +209,7 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignHCenter
                 visible: root.sevenDayReset.length > 0
                 text: qsTr("in ") + root.formatReset(root.sevenDayReset)
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 font.family: Tokens.font.family.mono
                 color: Colours.palette.m3onSurfaceVariant
             }

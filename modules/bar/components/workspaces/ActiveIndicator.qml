@@ -44,7 +44,7 @@ StyledRect {
 
     clip: true
     y: offset + mask.y
-    implicitWidth: Tokens.sizes.bar.innerWidth - Tokens.padding.small * 2
+    implicitWidth: Tokens.sizes.bar.innerWidth - Tokens.padding.small
     implicitHeight: size
     radius: Tokens.rounding.full
     color: Qt.alpha(Colours.palette.m3primary, 0.55)

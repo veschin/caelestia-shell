@@ -11,13 +11,13 @@ import qs.modules.launcher.services
 GridView {
     id: root
 
-    required property DrawerVisibilities visibilities
+    required property ScreenState screenState
 
-    readonly property int minCellWidth: 160 + Tokens.spacing.normal
+    readonly property int minCellWidth: 160 + Tokens.spacing.medium
     readonly property int columnsCount: Math.max(1, Math.floor(width / minCellWidth))
 
     cellWidth: width / columnsCount
-    cellHeight: 140 + Tokens.spacing.normal
+    cellHeight: 140 + Tokens.spacing.medium
 
     clip: true
 
@@ -42,7 +42,7 @@ GridView {
         id: fileGridItemDelegate
 
         FileGridItem {
-            visibilities: root.visibilities
+            screenState: root.screenState
         }
     }
 

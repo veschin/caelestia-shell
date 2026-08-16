@@ -136,7 +136,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.fiveHourUtil >= 0
             text: Math.round(root.fiveHourUtil) + "%"
-            font.pointSize: Tokens.font.size.small
+            font.pointSize: Tokens.font.label.small.pointSize
             font.family: Tokens.font.family.mono
             color: root.colour
             horizontalAlignment: Text.AlignHCenter
@@ -146,7 +146,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.resetStr !== ""
             text: root.resetStr
-            font.pointSize: Tokens.font.size.smallest
+            font.pointSize: Tokens.font.label.small.pointSize
             font.family: Tokens.font.family.mono
             color: root.colour
             horizontalAlignment: Text.AlignHCenter

@@ -27,7 +27,7 @@ Column {
         visible: root.amneziaActive
         text: "shield"
         color: Colours.palette.m3primary
-        font.pointSize: Tokens.font.size.smaller
+        font.pointSize: Tokens.font.body.small.pointSize
     }
 
     MaterialIcon {
@@ -35,7 +35,7 @@ Column {
         visible: root.openconnectActive
         text: "work"
         color: Colours.palette.m3tertiary
-        font.pointSize: Tokens.font.size.smaller
+        font.pointSize: Tokens.font.body.small.pointSize
     }
 
     Timer {

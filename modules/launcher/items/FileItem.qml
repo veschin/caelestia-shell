@@ -15,7 +15,7 @@ Item {
 
     required property var modelData
     required property StyledTextField search
-    required property DrawerVisibilities visibilities
+    required property ScreenState screenState
 
     implicitHeight: Tokens.sizes.launcher.itemHeight
 
@@ -63,7 +63,7 @@ Item {
     }
 
     StateLayer {
-        radius: Tokens.rounding.normal
+        radius: Tokens.rounding.large
         onClicked: {
             const entry = root.modelData;
             if (entry._type) {
@@ -74,16 +74,16 @@ Item {
                 root.search.text = FileBrowser.rawInput;
             } else {
                 FileBrowser.openFile(entry.path);
-                root.visibilities.launcher = false;
+                root.screenState.launcher = false;
             }
         }
     }
 
     Item {
         anchors.fill: parent
-        anchors.leftMargin: Tokens.padding.larger
-        anchors.rightMargin: Tokens.padding.larger
-        anchors.margins: Tokens.padding.smaller
+        anchors.leftMargin: Tokens.padding.medium
+        anchors.rightMargin: Tokens.padding.medium
+        anchors.margins: Tokens.padding.small
 
         MaterialIcon {
             id: quickAccessIcon
@@ -91,7 +91,7 @@ Item {
             visible: root.modelData?._type === "bookmark" || root.modelData?._type === "recent"
             anchors.verticalCenter: parent.verticalCenter
             text: root.modelData?._type === "bookmark" ? "folder_special" : "schedule"
-            font.pointSize: Tokens.font.size.extraLarge
+            font.pointSize: Tokens.font.headline.medium.pointSize
             color: root.modelData?._type === "bookmark" ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
         }
 
@@ -117,7 +117,7 @@ Item {
 
         Item {
             anchors.left: (quickAccessIcon.visible ? quickAccessIcon : icon).right
-            anchors.leftMargin: Tokens.spacing.normal
+            anchors.leftMargin: Tokens.spacing.medium
             anchors.right: chevron.left
             anchors.verticalCenter: parent.verticalCenter
 
@@ -127,7 +127,7 @@ Item {
                 id: name
 
                 text: root.modelData?.name ?? ""
-                font.pointSize: Tokens.font.size.normal
+                font.pointSize: Tokens.font.body.medium.pointSize
                 elide: Text.ElideRight
                 width: parent.width
             }
@@ -136,7 +136,7 @@ Item {
                 id: detail
 
                 text: root.detailText()
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 color: Colours.palette.m3outline
 
                 elide: Text.ElideRight
@@ -155,7 +155,7 @@ Item {
             visible: root.modelData?.isDir ?? false
             text: "chevron_right"
             color: Colours.palette.m3outline
-            font.pointSize: Tokens.font.size.large
+            font.pointSize: Tokens.font.title.medium.pointSize
         }
     }
 }

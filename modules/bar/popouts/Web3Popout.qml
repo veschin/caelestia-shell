@@ -119,7 +119,7 @@ ColumnLayout {
         } catch (e) {}
     }
 
-    spacing: Tokens.spacing.larger
+    spacing: Tokens.spacing.large
     width: 280
 
     FileView {
@@ -139,13 +139,13 @@ ColumnLayout {
     // --- Header ---
     ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
-        spacing: Tokens.spacing.smaller
+        spacing: Tokens.spacing.medium
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             text: qsTr("Web3 plan")
             font.weight: 500
-            font.pointSize: Tokens.font.size.normal
+            font.pointSize: Tokens.font.body.medium.pointSize
             color: Colours.palette.m3onSurface
         }
 
@@ -154,8 +154,8 @@ ColumnLayout {
             visible: root.currentMilestone.length > 0 || root.lastSession.length > 0
             color: Colours.palette.m3secondaryContainer
             radius: height / 2
-            implicitWidth: badgeText.implicitWidth + Tokens.spacing.normal * 2
-            implicitHeight: badgeText.implicitHeight + Tokens.spacing.smaller * 2
+            implicitWidth: badgeText.implicitWidth + Tokens.spacing.medium * 2
+            implicitHeight: badgeText.implicitHeight + Tokens.spacing.medium * 2
 
             StyledText {
                 id: badgeText
@@ -167,7 +167,7 @@ ColumnLayout {
                     return parts.join(" · ");
                 }
                 color: Colours.palette.m3onSecondaryContainer
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 font.family: Tokens.font.family.mono
                 font.weight: 500
             }
@@ -196,7 +196,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: Math.round(root.sessionProgress * 100) + "%"
-                font.pointSize: Tokens.font.size.extraLarge
+                font.pointSize: Tokens.font.headline.medium.pointSize
                 font.weight: 500
                 color: Colours.palette.m3primary
             }
@@ -204,7 +204,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.sessionsDone + " / " + root.totalSessions
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 font.family: Tokens.font.family.mono
                 color: Qt.alpha(Colours.palette.m3primary, 0.85)
             }
@@ -214,7 +214,7 @@ ColumnLayout {
     // --- Stat cards: days, weeks, months left (equal-width, centered group) ---
     RowLayout {
         Layout.alignment: Qt.AlignHCenter
-        spacing: Tokens.spacing.larger
+        spacing: Tokens.spacing.large
 
         ColumnLayout {
             Layout.preferredWidth: 64
@@ -223,7 +223,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.daysLeft
-                font.pointSize: Tokens.font.size.large
+                font.pointSize: Tokens.font.title.medium.pointSize
                 font.weight: 500
                 font.family: Tokens.font.family.mono
                 color: Colours.palette.m3primary
@@ -232,7 +232,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.dayWord(root.daysLeft)
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 color: Qt.alpha(Colours.palette.m3primary, 0.75)
             }
         }
@@ -244,7 +244,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.weeksLeft
-                font.pointSize: Tokens.font.size.large
+                font.pointSize: Tokens.font.title.medium.pointSize
                 font.weight: 500
                 font.family: Tokens.font.family.mono
                 color: Colours.palette.m3primary
@@ -253,7 +253,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.weekWord(root.weeksLeft)
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 color: Qt.alpha(Colours.palette.m3primary, 0.75)
             }
         }
@@ -265,7 +265,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.monthsLeft
-                font.pointSize: Tokens.font.size.large
+                font.pointSize: Tokens.font.title.medium.pointSize
                 font.weight: 500
                 font.family: Tokens.font.family.mono
                 color: Colours.palette.m3primary
@@ -274,7 +274,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.monthWord(root.monthsLeft)
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 color: Qt.alpha(Colours.palette.m3primary, 0.75)
             }
         }
@@ -283,7 +283,7 @@ ColumnLayout {
     // --- Month navigator ---
     RowLayout {
         Layout.alignment: Qt.AlignHCenter
-        spacing: Tokens.spacing.normal
+        spacing: Tokens.spacing.medium
 
         Item {
             implicitWidth: 24
@@ -293,7 +293,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: "chevron_left"
                 color: Qt.alpha(Colours.palette.m3primary, 0.7)
-                font.pointSize: Tokens.font.size.larger
+                font.pointSize: Tokens.font.body.large.pointSize
             }
 
             MouseArea {
@@ -313,7 +313,7 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignHCenter
                 text: root.monthNames[root.displayMonthIdx] + " " + root.displayYear
                 font.weight: 500
-                font.pointSize: Tokens.font.size.normal
+                font.pointSize: Tokens.font.body.medium.pointSize
                 color: Colours.palette.m3onSurface
             }
 
@@ -332,7 +332,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: "chevron_right"
                 color: Qt.alpha(Colours.palette.m3primary, 0.7)
-                font.pointSize: Tokens.font.size.larger
+                font.pointSize: Tokens.font.body.large.pointSize
             }
 
             MouseArea {
@@ -358,7 +358,7 @@ ColumnLayout {
                 Layout.preferredWidth: 32
                 horizontalAlignment: Text.AlignHCenter
                 text: modelData
-                font.pointSize: Tokens.font.size.small
+                font.pointSize: Tokens.font.label.small.pointSize
                 font.family: Tokens.font.family.mono
                 color: Qt.alpha(Colours.palette.m3primary, 0.7)
             }
@@ -396,7 +396,7 @@ ColumnLayout {
                 StyledText {
                     anchors.centerIn: parent
                     text: parent.dayNum
-                    font.pointSize: Tokens.font.size.small
+                    font.pointSize: Tokens.font.label.small.pointSize
                     font.weight: parent.isToday || parent.hasSession ? 500 : 400
                     font.family: Tokens.font.family.mono
                     color: parent.hasSession ? Colours.palette.m3onPrimaryContainer
