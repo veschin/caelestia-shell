@@ -21,6 +21,20 @@ Singleton {
 
     property bool loaded
 
+    // Cap the stored list: close() rebuilds the whole list per item and the panel
+    // height loops over every notification, so thousands freeze the shell.
+    readonly property int maxNotifs: 250
+
+    function trim(): void {
+        if (root.list.length <= root.maxNotifs)
+            return;
+        for (const extra of root.list.slice(root.maxNotifs)) {
+            extra.notification?.dismiss();
+            extra.destroy();
+        }
+        root.list = root.list.slice(0, root.maxNotifs);
+    }
+
     function hasFullscreen(): bool {
         for (const monitor of Hypr.monitors.values) {
             if (monitor?.activeWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1))
@@ -99,6 +113,7 @@ Singleton {
                 notification: notif
             });
             root.list = [comp, ...root.list];
+            root.trim();
         }
     }
 
@@ -120,6 +135,7 @@ Singleton {
                 root.list.push(notifComp.createObject(root, properties));
             }
             root.list.sort((a, b) => b.time - a.time);
+            root.trim();
             root.loaded = true;
         }
         onLoadFailed: err => {
