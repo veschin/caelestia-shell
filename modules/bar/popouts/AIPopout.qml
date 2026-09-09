@@ -18,6 +18,8 @@ ColumnLayout {
     property var zaiData: emptyProvider()
     property var kimiData: emptyProvider()
     property var openCodeData: emptyProvider()
+    property var alibabaData: emptyProvider()
+    property var deepseekData: emptyProvider()
 
 
     function emptyProvider(): var {
@@ -52,7 +54,8 @@ ColumnLayout {
                 limits.push({
                     label: String(item.label || qsTr("Limit")),
                     utilization: utilization,
-                    reset: String(item.resets_at || "")
+                    reset: String(item.resets_at || ""),
+                    text: String(item.text || "")
                 });
             }
 
@@ -144,6 +147,19 @@ ColumnLayout {
         onFileChanged: reload()
     }
 
+    FileView {
+        path: Quickshell.env("HOME") + "/.cache/alibaba-token-plan-limits.json"
+        onLoaded: root.alibabaData = root.parseProvider(text())
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
+    FileView {
+        path: Quickshell.env("HOME") + "/.cache/deepseek-limits.json"
+        onLoaded: root.deepseekData = root.parseProvider(text())
+        watchChanges: true
+        onFileChanged: reload()
+    }
     Process {
         id: usageProc
 
@@ -201,14 +217,14 @@ ColumnLayout {
         }
 
         StyledText {
-            Layout.preferredWidth: 34
-            Layout.minimumWidth: 34
-            Layout.maximumWidth: 34
-            text: root.formatPercent(limitRow.limit.utilization)
+            Layout.preferredWidth: limitRow.limit.text ? 62 : 34
+            Layout.minimumWidth: limitRow.limit.text ? 62 : 34
+            Layout.maximumWidth: limitRow.limit.text ? 62 : 34
+            text: limitRow.limit.text || root.formatPercent(limitRow.limit.utilization)
             font.pointSize: Tokens.font.body.small.pointSize * 0.83
             font.family: Tokens.font.family.mono
             font.weight: 500
-            color: root.colorFor(limitRow.limit.utilization)
+            color: limitRow.limit.text ? Colours.palette.m3onSurface : root.colorFor(limitRow.limit.utilization)
             horizontalAlignment: Text.AlignRight
         }
 
@@ -329,38 +345,33 @@ ColumnLayout {
         }
     }
 
-    ServiceRow {
-        title: qsTr("Codex")
-        fallback: "1"
-        providerData: root.codexData
-        last: false
-    }
-
-    ServiceRow {
-        title: qsTr("Codex")
-        fallback: "2"
-        providerData: root.codexSecondData
-        last: false
-    }
 
     ServiceRow {
         title: qsTr("Z.AI Coding")
         fallback: ""
         providerData: root.zaiData
         last: false
-    }
 
-    ServiceRow {
-        title: qsTr("Kimi Code")
-        fallback: ""
-        providerData: root.kimiData
-        last: false
     }
 
     ServiceRow {
         title: qsTr("OpenCode Go")
         fallback: ""
         providerData: root.openCodeData
+        last: false
+    }
+
+    ServiceRow {
+        title: qsTr("Alibaba Token Plan")
+        fallback: ""
+        providerData: root.alibabaData
+        last: false
+    }
+
+    ServiceRow {
+        title: qsTr("DeepSeek")
+        fallback: ""
+        providerData: root.deepseekData
         last: true
     }
 }
