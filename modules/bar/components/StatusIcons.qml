@@ -149,7 +149,7 @@ StyledRect {
         // VPN status
         WrappedLoader {
             name: "vpn"
-            active: Config.bar.status.showVpn !== false
+            active: Config.bar.status?.showVpn !== false
 
             sourceComponent: Item {
                 id: vpnItem
@@ -197,7 +197,7 @@ StyledRect {
         // Claude API limits
         WrappedLoader {
             name: "ailimits"
-            active: Config.bar.status.showClaude !== false
+            active: Config.bar.status?.showClaude !== false
 
             sourceComponent: Item {
                 id: claudeItem

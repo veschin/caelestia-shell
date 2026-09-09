@@ -222,7 +222,7 @@ ColumnLayout {
             Layout.maximumWidth: limitRow.limit.text ? 62 : 34
             text: limitRow.limit.text || root.formatPercent(limitRow.limit.utilization)
             font.pointSize: Tokens.font.body.small.pointSize * 0.83
-            font.family: Tokens.font.family.mono
+            font.family: Tokens.font.mono.medium.family
             font.weight: 500
             color: limitRow.limit.text ? Colours.palette.m3onSurface : root.colorFor(limitRow.limit.utilization)
             horizontalAlignment: Text.AlignRight
@@ -234,7 +234,7 @@ ColumnLayout {
             Layout.maximumWidth: 62
             text: root.formatReset(String(limitRow.limit.reset || ""))
             font.pointSize: Tokens.font.body.small.pointSize * 0.83
-            font.family: Tokens.font.family.mono
+            font.family: Tokens.font.mono.medium.family
             color: Colours.palette.m3onSurfaceVariant
             horizontalAlignment: Text.AlignRight
         }
@@ -284,7 +284,7 @@ ColumnLayout {
                 visible: serviceRow.plan.length > 0
                 text: serviceRow.plan.toUpperCase()
                 font.pointSize: Tokens.font.body.small.pointSize * 0.83
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 font.weight: 500
                 color: Colours.palette.m3secondary
             }

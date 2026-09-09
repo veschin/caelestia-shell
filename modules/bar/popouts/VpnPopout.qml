@@ -98,7 +98,7 @@ ColumnLayout {
             Layout.alignment: Qt.AlignRight
             text: root.amneziaActive ? qsTr("active") : qsTr("off")
             font.pointSize: Tokens.font.label.small.pointSize
-            font.family: Tokens.font.family.mono
+            font.family: Tokens.font.mono.medium.family
             font.weight: 500
             color: root.amneziaActive ? Colours.palette.m3primary
                                       : Colours.palette.m3onSurfaceVariant
@@ -123,7 +123,7 @@ ColumnLayout {
             Layout.alignment: Qt.AlignRight
             text: root.openconnectActive ? qsTr("active") : qsTr("off")
             font.pointSize: Tokens.font.label.small.pointSize
-            font.family: Tokens.font.family.mono
+            font.family: Tokens.font.mono.medium.family
             font.weight: 500
             color: root.openconnectActive ? Colours.palette.m3primary
                                           : Colours.palette.m3onSurfaceVariant
@@ -151,7 +151,7 @@ ColumnLayout {
             StyledText {
                 text: root.externalIp
                 font.pointSize: Tokens.font.label.small.pointSize
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 color: Colours.palette.m3onSurface
             }
 
@@ -168,7 +168,7 @@ ColumnLayout {
                     text: root.country
                     color: Colours.palette.m3onSecondaryContainer
                     font.pointSize: Tokens.font.label.small.pointSize
-                    font.family: Tokens.font.family.mono
+                    font.family: Tokens.font.mono.medium.family
                     font.weight: 500
                 }
             }

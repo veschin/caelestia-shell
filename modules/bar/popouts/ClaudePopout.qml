@@ -116,7 +116,7 @@ ColumnLayout {
                 text: root.pillLabel
                 color: Colours.palette.m3onSecondaryContainer
                 font.pointSize: Tokens.font.label.small.pointSize
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 font.weight: 500
             }
         }
@@ -166,7 +166,7 @@ ColumnLayout {
                 visible: root.fiveHourReset.length > 0
                 text: qsTr("in ") + root.formatReset(root.fiveHourReset)
                 font.pointSize: Tokens.font.label.small.pointSize
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 color: Colours.palette.m3onSurfaceVariant
             }
         }
@@ -210,7 +210,7 @@ ColumnLayout {
                 visible: root.sevenDayReset.length > 0
                 text: qsTr("in ") + root.formatReset(root.sevenDayReset)
                 font.pointSize: Tokens.font.label.small.pointSize
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 color: Colours.palette.m3onSurfaceVariant
             }
         }

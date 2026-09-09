@@ -168,7 +168,7 @@ ColumnLayout {
                 }
                 color: Colours.palette.m3onSecondaryContainer
                 font.pointSize: Tokens.font.label.small.pointSize
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 font.weight: 500
             }
         }
@@ -205,7 +205,7 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.sessionsDone + " / " + root.totalSessions
                 font.pointSize: Tokens.font.label.small.pointSize
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 color: Qt.alpha(Colours.palette.m3primary, 0.85)
             }
         }
@@ -225,7 +225,7 @@ ColumnLayout {
                 text: root.daysLeft
                 font.pointSize: Tokens.font.title.medium.pointSize
                 font.weight: 500
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 color: Colours.palette.m3primary
             }
 
@@ -246,7 +246,7 @@ ColumnLayout {
                 text: root.weeksLeft
                 font.pointSize: Tokens.font.title.medium.pointSize
                 font.weight: 500
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 color: Colours.palette.m3primary
             }
 
@@ -267,7 +267,7 @@ ColumnLayout {
                 text: root.monthsLeft
                 font.pointSize: Tokens.font.title.medium.pointSize
                 font.weight: 500
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 color: Colours.palette.m3primary
             }
 
@@ -359,7 +359,7 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignHCenter
                 text: modelData
                 font.pointSize: Tokens.font.label.small.pointSize
-                font.family: Tokens.font.family.mono
+                font.family: Tokens.font.mono.medium.family
                 color: Qt.alpha(Colours.palette.m3primary, 0.7)
             }
         }
@@ -398,7 +398,7 @@ ColumnLayout {
                     text: parent.dayNum
                     font.pointSize: Tokens.font.label.small.pointSize
                     font.weight: parent.isToday || parent.hasSession ? 500 : 400
-                    font.family: Tokens.font.family.mono
+                    font.family: Tokens.font.mono.medium.family
                     color: parent.hasSession ? Colours.palette.m3onPrimaryContainer
                          : parent.isToday ? Colours.palette.m3primary
                          : Qt.alpha(Colours.palette.m3primary, 0.8)

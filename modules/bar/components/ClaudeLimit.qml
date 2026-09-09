@@ -143,7 +143,7 @@ Item {
             visible: root.fiveHourUtil >= 0
             text: Math.round(root.fiveHourUtil) + "%"
             font.pointSize: Tokens.font.label.small.pointSize
-            font.family: Tokens.font.family.mono
+            font.family: Tokens.font.mono.medium.family
             color: root.colour
             horizontalAlignment: Text.AlignHCenter
         }
@@ -153,7 +153,7 @@ Item {
             visible: root.resetStr !== ""
             text: root.resetStr
             font.pointSize: Tokens.font.label.small.pointSize
-            font.family: Tokens.font.family.mono
+            font.family: Tokens.font.mono.medium.family
             color: root.colour
             horizontalAlignment: Text.AlignHCenter
         }

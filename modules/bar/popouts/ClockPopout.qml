@@ -20,7 +20,7 @@ ColumnLayout {
 
     StyledText {
         text: Time.format("HH:mm:ss")
-        font.family: Tokens.font.family.mono
+        font.family: Tokens.font.mono.medium.family
         font.pointSize: Tokens.font.title.medium.pointSize
         font.weight: 500
         color: Colours.palette.m3primary
