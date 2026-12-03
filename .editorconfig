@@ -1,0 +1,7 @@
+# editorconfig: shell scripts keep the 4-space style the existing scripts use
+
+root = true
+
+[*.sh]
+indent_style = space
+indent_size = 4

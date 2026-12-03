@@ -1,14 +1,14 @@
 pragma ComponentBehavior: Bound
 
-import qs.components
-import qs.components.controls
-import qs.services
-import Caelestia.Config
-import Quickshell
-import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Caelestia.Config
+import qs.components
+import qs.components.controls
+import qs.services
 
 ColumnLayout {
     id: root
@@ -28,6 +28,7 @@ ColumnLayout {
         alibabaFile.reload();
         deepseekFile.reload();
     }
+
     function emptyProvider(): var {
         return {
             limits: [],
@@ -47,9 +48,8 @@ ColumnLayout {
                 };
             }
 
-            const source = Array.isArray(data.limits) ? data.limits : [data.primary, data.secondary];
             const limits = [];
-            for (const item of source) {
+            for (const item of data.limits) {
                 if (!item || typeof item !== "object")
                     continue;
 
@@ -122,6 +122,7 @@ ColumnLayout {
 
     FileView {
         id: codexFile
+
         path: Quickshell.env("HOME") + "/.cache/codex-limits.json"
         onLoaded: {
             root.nowMs = Date.now();
@@ -133,6 +134,7 @@ ColumnLayout {
 
     FileView {
         id: zaiFile
+
         path: Quickshell.env("HOME") + "/.cache/zai-limits.json"
         onLoaded: {
             root.nowMs = Date.now();
@@ -144,6 +146,7 @@ ColumnLayout {
 
     FileView {
         id: openCodeFile
+
         path: Quickshell.env("HOME") + "/.cache/opencode-go-limits.json"
         onLoaded: {
             root.nowMs = Date.now();
@@ -155,6 +158,7 @@ ColumnLayout {
 
     FileView {
         id: alibabaFile
+
         path: Quickshell.env("HOME") + "/.cache/alibaba-token-plan-limits.json"
         onLoaded: {
             root.nowMs = Date.now();
@@ -166,6 +170,7 @@ ColumnLayout {
 
     FileView {
         id: deepseekFile
+
         path: Quickshell.env("HOME") + "/.cache/deepseek-limits.json"
         onLoaded: {
             root.nowMs = Date.now();
@@ -178,7 +183,7 @@ ColumnLayout {
     Process {
         id: usageProc
 
-        command: ["bash", Quickshell.env("HOME") + "/.local/bin/omp-usage-refresh.sh"]
+        command: ["bash", `${Quickshell.shellDir}/assets/omp-usage-refresh.sh`]
         onExited: root.reloadAll()
     }
 
@@ -260,12 +265,11 @@ ColumnLayout {
         id: serviceRow
 
         required property string title
-        required property string fallback
         required property var providerData
         required property bool last
 
         readonly property var limits: serviceRow.providerData && Array.isArray(serviceRow.providerData.limits) ? serviceRow.providerData.limits : []
-        readonly property string plan: String(serviceRow.providerData?.subscription || serviceRow.fallback)
+        readonly property string plan: String(serviceRow.providerData?.subscription || "")
         readonly property string error: String(serviceRow.providerData?.error || "")
         readonly property string status: {
             if (serviceRow.error)
@@ -361,38 +365,32 @@ ColumnLayout {
         }
     }
 
-
     ServiceRow {
         title: qsTr("Codex / ChatGPT")
-        fallback: ""
         providerData: root.codexData
         last: false
     }
 
     ServiceRow {
         title: qsTr("Z.AI Coding")
-        fallback: ""
         providerData: root.zaiData
         last: false
     }
 
     ServiceRow {
         title: qsTr("OpenCode Go")
-        fallback: ""
         providerData: root.openCodeData
         last: false
     }
 
     ServiceRow {
         title: qsTr("Alibaba Token Plan")
-        fallback: ""
         providerData: root.alibabaData
         last: false
     }
 
     ServiceRow {
         title: qsTr("DeepSeek")
-        fallback: ""
         providerData: root.deepseekData
         last: true
     }
