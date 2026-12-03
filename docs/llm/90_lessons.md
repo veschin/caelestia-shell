@@ -58,3 +58,34 @@ user's own instance has `SHELL=/usr/bin/bash` and never hits it.
 2. Warnings that appear only in a hand-started instance are not user-facing until
    reproduced in the real one. Check the environment the session provides before
    reporting a start-up warning.
+
+## 2026-12-03 - A probe with an empty HOME recoloured every open terminal
+
+**What happened.** An isolated end-to-end check of `AIPopout` ran as `qs -p <tmp>`
+from an agent shell whose `HOME` had been exported to a sandbox for an earlier
+command and never restored. The probe symlinked the real `services/`, so
+`services/Wallpapers.qml` loaded, found no wallpaper state under the sandbox and
+took its `onLoadFailed` branch: `caelestia wallpaper -f <fallback>`. The CLI found
+no `~/.config/caelestia/cli.json` there, so its `enableTerm` default (`true`; the
+user's file says `false`) applied, and `caelestia/utils/theme.py::apply_terms()`
+wrote the OSC 10/11/12/17 and OSC 4 palette of its default dark scheme into every
+`/dev/pts/N`. Every terminal opened before that moment - including the session
+that ran the probe - turned dark, and the running omp TUIs followed alacritty's
+mode-2031 report.
+
+**Evidence.** Windows opened after 10:55 stayed light while
+`current-theme.toml`, `scheme.json` and the GTK settings were untouched; the real
+`~/.local/state/caelestia/sequences.txt` was not rewritten, because the CLI wrote
+its copy under the sandbox. OSC 104/110/111/112/117/119 resets written to the
+three affected `/dev/pts/N` restored them; `touch` on `alacritty.toml` did not.
+
+**Rules.**
+
+1. Never `export HOME` or `PATH` in a persistent agent shell: the change leaks
+   into every later call. Sandbox one command with `env HOME=... cmd` or a
+   subshell.
+2. Never run Quickshell services or the `caelestia` CLI under a `HOME` or
+   `XDG_CONFIG_HOME` that lacks `~/.config/caelestia/cli.json`. A probe either
+   copies that file along or does not load `services/Wallpapers.qml`.
+3. After a probe that loaded real services, look at the open terminals before
+   trusting its result.

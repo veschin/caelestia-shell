@@ -140,7 +140,7 @@ How to read the tables:
 | `bar.workspaces.maxWindowIcons` | int | 5 | - |
 | `bar.workspaces.activeTrail` | bool | false | - |
 | `bar.workspaces.perMonitorWorkspaces` | bool | true | global-only |
-| `bar.workspaces.label` | QString | "  " | - |
+| `bar.workspaces.label` | QString | "  " | - |
 | `bar.workspaces.occupiedLabel` | QString | "󰮯" | - |
 | `bar.workspaces.activeLabel` | QString | "󰮯" | - |
 | `bar.workspaces.capitalisation` | QString | "preserve" | - |

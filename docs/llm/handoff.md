@@ -107,7 +107,7 @@ kind: guide
   `validate.sh`). Migrating to the PRD / ROADMAP / TODO + specs layout needs user
   approval, because it restructures files the root `AGENTS.md` points at.
 - **Path D - clear the CI backlog (~1h)**: refresh `lint.yml`'s exclude list and
-  work through the 75 convention violations, or decide they are acceptable.
+  work through the 72 convention violations, or decide they are acceptable.
 
 ## Read order
 
@@ -137,6 +137,11 @@ mkdir -p /tmp/qs-probe/caelestia && cp ~/.config/caelestia/shell.json /tmp/qs-pr
 # /tmp/qs-probe/shell.qml subscribes to GlobalConfig.unknownOption and prints each key
 XDG_CONFIG_HOME=/tmp/qs-probe qs -p /tmp/qs-probe
 ```
+
+The probe overrides only `XDG_CONFIG_HOME`, and its `shell.qml` imports nothing
+from `services/`. A probe that loads the real services under a `HOME` without
+`cli.json` recolours every open terminal - read the 2026-12-03 entry in
+[90_lessons.md](90_lessons.md) before writing one.
 
 Read the running instance's log with `qs log -c caelestia`. Plain
 `qs -c caelestia` starts a second shell instead of reading the log, which

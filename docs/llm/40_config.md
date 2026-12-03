@@ -60,9 +60,9 @@ name, for example `DP-1`.
   re-written on save, and reported through `unknownOption(key, screen)` on
   every successful load (`configobject.cpp:23-72`;
   `rootconfig.cpp:240-258`). `modules/ConfigToasts.qml` turns each report into
-  an "Unknown option in config" (or "token config") toast. No key is silently
-  dropped, and none is silently honoured: an unknown key has no effect until it
-  is corrected.
+  an "Unknown option in config" (or "token config") toast. Only a key that
+  names a read-only property disappears without a trace; an unknown key is
+  kept and reported, and it has no effect until it is corrected.
 - Saving writes only keys that were loaded or explicitly set, plus the unknown
   keys; defaults are never dumped into the file (`configobject.cpp:82-135`).
   A file therefore stays minimal, and stale keys survive until deleted by hand.
@@ -121,8 +121,8 @@ after the object completed without a screen ever being set, the accessor logs
 equivalent) and falls back to the global file. Objects that are not
 `QQuickItem`s - dialogs, popups, plain `QtObject` helpers - are the usual cause,
 because only items inherit a screen. Declaring the read inside a window-owned
-item keeps it quiet; `modules/bar/popouts/Wrapper.qml` shows the detached-helper
-idiom.
+item keeps it quiet; `modules/bar/popouts/Wrapper.qml` hands the detached `Nexus`
+state object its screen explicitly (`nState.screen: root.screen`).
 
 ## Lists
 
