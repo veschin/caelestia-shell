@@ -12,6 +12,9 @@ Text {
     renderType: Text.NativeRendering
     textFormat: Text.PlainText
     color: Colours.palette.m3onSurface
+    // Size rule (fork): a size is a token step, never a fraction of one.
+    // Text takes body/label/title/headline x small/medium/large; the clock takes Tokens.font.clock,
+    // workspace letters take Tokens.font.workspaces. Offsets derived from a font size are allowed.
     // fork contract: bind font sub-properties individually so instances that
     // override e.g. font.pointSize keep the themed family and variable axes
     font.family: Tokens.font.body.small.family

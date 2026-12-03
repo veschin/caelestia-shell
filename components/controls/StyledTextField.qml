@@ -154,7 +154,7 @@ TextFieldBase {
             sourceComponent: MaterialIcon {
                 text: root.leadingIcon
                 color: Colours.palette.m3onSurfaceVariant
-                fontStyle: Tokens.font.icon.builders.medium.scale(0.9).build()
+                fontStyle: Tokens.font.icon.small
             }
         }
 
@@ -169,7 +169,7 @@ TextFieldBase {
             sourceComponent: MaterialIcon {
                 text: root.trailingIcon
                 color: Colours.palette.m3onSurfaceVariant
-                fontStyle: Tokens.font.icon.builders.medium.scale(0.9).build()
+                fontStyle: Tokens.font.icon.small
             }
         }
     }

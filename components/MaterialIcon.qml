@@ -5,6 +5,10 @@ import qs.services
 StyledText {
     property real fill
     property int grade: Colours.light ? 0 : -25
+    // Size rule (fork): a size is a token step, never a fraction of one.
+    // icon.small - bar entries and list rows, icon.medium - buttons and panels,
+    // icon.large - leading row icons, session buttons, toasts, icon.extraLarge - large standalone glyphs.
+    // Integer multiples and sizes derived from geometry are allowed; fractional factors are not.
     property font fontStyle: Tokens.font.icon.small
 
     // fork contract: bind font sub-properties individually so instances that

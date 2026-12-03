@@ -210,7 +210,7 @@ ColumnLayout {
             Layout.minimumWidth: 178
             Layout.maximumWidth: 178
             text: String(limitRow.limit.label || qsTr("Limit"))
-            font.pointSize: Tokens.font.body.small.pointSize * 0.83
+            font.pointSize: Tokens.font.label.small.pointSize
             color: Colours.palette.m3onSurface
             elide: Text.ElideRight
         }
@@ -242,7 +242,7 @@ ColumnLayout {
             Layout.minimumWidth: limitRow.limit.text ? 62 : 34
             Layout.maximumWidth: limitRow.limit.text ? 62 : 34
             text: limitRow.limit.text || root.formatPercent(limitRow.limit.utilization)
-            font.pointSize: Tokens.font.body.small.pointSize * 0.83
+            font.pointSize: Tokens.font.label.small.pointSize
             font.family: Tokens.font.mono.medium.family
             font.weight: 500
             color: limitRow.limit.text ? Colours.palette.m3onSurface : root.colorFor(limitRow.limit.utilization)
@@ -254,7 +254,7 @@ ColumnLayout {
             Layout.minimumWidth: 62
             Layout.maximumWidth: 62
             text: root.formatReset(String(limitRow.limit.reset || ""), root.nowMs)
-            font.pointSize: Tokens.font.body.small.pointSize * 0.83
+            font.pointSize: Tokens.font.label.small.pointSize
             font.family: Tokens.font.mono.medium.family
             color: Colours.palette.m3onSurfaceVariant
             horizontalAlignment: Text.AlignRight
@@ -294,7 +294,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 text: serviceRow.title
-                font.pointSize: Tokens.font.body.small.pointSize * 0.83
+                font.pointSize: Tokens.font.label.small.pointSize
                 font.weight: 600
                 color: Colours.palette.m3primary
                 elide: Text.ElideRight
@@ -303,7 +303,7 @@ ColumnLayout {
             StyledText {
                 visible: serviceRow.plan.length > 0
                 text: serviceRow.plan.toUpperCase()
-                font.pointSize: Tokens.font.body.small.pointSize * 0.83
+                font.pointSize: Tokens.font.label.small.pointSize
                 font.family: Tokens.font.mono.medium.family
                 font.weight: 500
                 color: Colours.palette.m3secondary
@@ -331,7 +331,7 @@ ColumnLayout {
 
             MaterialIcon {
                 text: serviceRow.error ? "error_outline" : "horizontal_rule"
-                font.pointSize: Tokens.font.body.small.pointSize * 0.83
+                fontStyle: Tokens.font.icon.small
                 color: serviceRow.error ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
             }
 
@@ -341,7 +341,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 text: serviceRow.status
-                font.pointSize: Tokens.font.body.small.pointSize * 0.83
+                font.pointSize: Tokens.font.label.small.pointSize
                 color: serviceRow.error ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
                 elide: Text.ElideRight
 

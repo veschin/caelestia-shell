@@ -29,7 +29,7 @@ Item {
 
                 StyledText {
                     text: Weather.city || qsTr("Loading...")
-                    font: Tokens.font.body.builders.large.size(28).weight(Font.DemiBold).build()
+                    font: Tokens.font.body.builders.large.size(Tokens.font.headline.medium.pointSize).weight(Font.DemiBold).build()
                     color: Colours.palette.m3onSurface
                 }
 
@@ -90,7 +90,7 @@ Item {
 
                     StyledText {
                         text: Weather.temp
-                        font: Tokens.font.body.builders.large.size(28 * 2).weight(Font.Medium).build()
+                        font: Tokens.font.body.builders.large.size(Tokens.font.headline.medium.pointSize * 2).weight(Font.Medium).build()
                         color: Colours.palette.m3primary
                     }
 

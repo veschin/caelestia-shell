@@ -154,7 +154,7 @@ StyledRect {
                 anchors.centerIn: parent
                 text: "arrow_forward"
                 color: Colours.palette.m3onSurfaceVariant
-                fontStyle: Tokens.font.icon.builders.medium.scale(root.centerScale * 1.2).build()
+                fontStyle: Tokens.font.icon.builders.medium.scale(root.centerScale).build()
                 opacity: root.lock.pam.buffer ? 0 : 1
 
                 Behavior on opacity {

@@ -106,7 +106,6 @@ StyledRect {
                 anchors.bottomMargin: Config.bar.tray.background ? Tokens.padding.extraSmall : -Tokens.padding.small
                 text: "expand_less"
                 color: Colours.palette.m3onSurfaceVariant
-                fontStyle: Tokens.font.icon.medium
                 rotation: root.expanded ? 180 : 0
 
                 Behavior on rotation {
