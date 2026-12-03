@@ -7,62 +7,99 @@ kind: guide
 
 ## State
 
-- **Branch**: likely `main` or a feature branch (check `git branch --show-current`).
-- **HEAD**: `22e81928` (feat: vpn status popup with shield badge and centered grid).
-- **Build system**: CMake + Nix. Three modules: `extras`, `plugin`, `shell`.
-- **No test suite**: CI runs format (`clang-format`) and lint (`qml-lint-conventions.py`) only.
-- **docs/llm/**: Bootstrap complete. 7 specs + index + this handoff + validate.sh.
-- **AGENTS.md**: Exists at repo root with llm-docs hooks.
+- **Build system**: CMake + Ninja over four modules -
+  `extras;plugin;shell;m3shapes` ([60_build.md](60_build.md)). The plugin
+- **Docs**: seven specs plus `41_config_reference.md`, the index, `90_lessons.md`,
+
+## Verified configuration facts
+
+- `shell.json` is never created by the shell; defaults are compiled into the
+  config classes.
+- Reads use the attached `Config` (per screen); writes (Nexus pages, `VPN.qml`)
+- Per-monitor token files only affect `sizes.*`; the `appearance.*` token groups
+  bind to the global token instance.
+- `appearance.fontSize` tokens have no consumer.
+- `appearance.font.family.*`, `appearance.font.size` and `bar.status` no longer
+  exist (2.2 shapes). The user's `~/.config/caelestia/shell.json` was migrated to
+  the current shape on 2026-09-19 (backup:
+  `shell.json.bak-20260919-1410-prefont`): `appearance.font` now holds per-style
+  `family` objects and the bar toggles became `bar.statusIcons` entries. The
+  probe reports no unknown keys for the file, and live A/B tests over `grim`
+  confirm the shell applies edits to `appearance.font` and to list-backed
+  options within seconds, without a restart.
 
 ## Negatives
 
-- No automated tests exist. Verification is manual (build + run + visual).
-- No `90_lessons.md` -- no real post-mortem incidents identified in git history.
-- The LSP errors visible in the editor for `plugin/src/` and `extras/` are
-  false positives -- they come from missing Qt include paths in the LSP
-  config, not from actual build errors.
+  job and the convention script are not clean.
+- `.github/workflows/lint.yml:41` still excludes the deleted
+  `modules/controlcenter/` path.
+- The launcher file browser logs `Binding loop detected for property "values"`
+  in `FileBrowserGrid.qml:24` and `FileBrowserList.qml:19` whenever a filter is
+  typed, plus `Tokens.padding accessed without a screen set on FileContextMenu`.
+  Root cause of the first is known: `FileBrowser.queryFiles()` writes
+  `FileBrowser._cachedFinder` while the model's `values` binding reads it. The
+  second is a popup that never inherits a screen.
+- `modules/bar/popouts/Web3Popout.qml:126` watches a hard-coded
+  `/home/veschin/work/web3/progress.json` that does not exist; the widget (local,
+  not upstream) logs a `FileView` warning and renders nothing.
+- `utils/SysInfo.qml:22` calls `Quickshell.env("SHELL").split("/")`; a shell
+  started from an environment without an exported `SHELL` throws there. The
+  session's own instance has `SHELL` set and is unaffected.
 
 ## Next
 
-Three concrete options for the next session:
-
-- **Path A -- Refine specs (~30min)**: Read through each spec against the
-  actual code. Add code snippets for the most important contracts (e.g.,
-  `GlobalConfig` property macro, `DrawerVisibilities` state machine). Verify
-  `touches:` paths are accurate.
-
-- **Path B -- Add a domain spec for a specific module (~1h)**: Pick a complex
-  module (e.g., `drawers/` or `controlcenter/`) and write a dedicated
-  `NN_<module>.md` spec covering its internal structure, state management,
-  and integration points.
-
-- **Path C -- Devlog for this session (~15min)**: Write a `devlog/01_bootstrap.md`
-  capturing what was surveyed and what decisions were made during bootstrap.
+- **Path A - fix the remaining launcher warnings (~1h)**: move the fzf finder
+  cache out of the reactive property in `modules/launcher/services/FileBrowser.qml`
+  and give `FileContextMenu` a screen (or read its tokens from an item-scoped
+  parent). Verify by typing a filter and checking `qs log`.
+- **Path C - docs v3 migration (~1h)**: the doc set is still the pre-v3 layout
+  (`10_scope.md` etc., no `written`/`updated` frontmatter, link-only
+  `validate.sh`). Migrating to the PRD / ROADMAP / TODO + specs layout needs user
+  approval, because it restructures files the root `AGENTS.md` points at.
+- **Path D - clear the CI backlog (~1h)**: refresh `lint.yml`'s exclude list and
+  work through the 75 convention violations, or decide they are acceptable.
 
 ## Read order
 
-1. This file (`handoff.md`)
-2. [10_scope.md](10_scope.md) -- understand boundaries
-3. [20_architecture.md](20_architecture.md) -- understand layers
-4. The specific spec for the area you're working on
+1. This file
+2. [devlog/01_config-research.md](devlog/01_config-research.md) - what the last
+   session measured and changed
+3. [90_lessons.md](90_lessons.md) - the config-advice rule
+4. [10_scope.md](10_scope.md) - boundaries
+5. [20_architecture.md](20_architecture.md) - layers and data flow
+6. The spec for the area at hand; [40_config.md](40_config.md) and
+   [41_config_reference.md](41_config_reference.md) before any config work
 
 ## Smoke test
 
 ```sh
-# Build (from repo root, requires Qt6 + dependencies)
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
 cmake --build build
-# Expected: build succeeds with 0 errors.
-
-# Lint and format
 python scripts/qml-lint-conventions.py
-# Expected: passes (check CI for current status).
-
-# Docs validation
-cd docs/llm && ./validate.sh
-# Expected: "OK: N links valid across 8 docs"
+bash tests/usage-limits.test.sh
+cd docs/llm && ./validate.sh   # expect "OK: N links valid across M docs"
 ```
+
+Runtime check of a config change, without touching the live files:
+
+```sh
+mkdir -p /tmp/qs-probe/caelestia && cp ~/.config/caelestia/shell.json /tmp/qs-probe/caelestia/
+# /tmp/qs-probe/shell.qml subscribes to GlobalConfig.unknownOption and prints each key
+XDG_CONFIG_HOME=/tmp/qs-probe qs -p /tmp/qs-probe
+```
+
+Read the running instance's log with `qs log -c caelestia`. Plain
+`qs -c caelestia` starts a second shell instead of reading the log, which
+produces warnings that belong to the duplicate, not to the session.
 
 ## Agent errors
 
-None this session. First bootstrap of `docs/llm/`.
+`40_config.md` and produced advice thinner than the question required. The rule
+written down in [90_lessons.md](90_lessons.md): read the macros in
+`plugin/src/Caelestia/Config/`, never infer a key name from a component's read
+site.
+
+The spec re-check of 2026-12-03 found 46 statements that had drifted from the
+code in two and a half months, each one cheap to verify with a grep. A
+spec sentence about a mechanism carries a `file:line` citation or is a
+hypothesis; when the citation's lines no longer say that, fix the sentence.

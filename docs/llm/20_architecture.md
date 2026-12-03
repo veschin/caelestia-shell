@@ -10,7 +10,8 @@ Layered architecture: C++ plugin at the bottom, QML modules at the top,
 services and components in between.
 
 See also: [30_plugin.md](30_plugin.md) · [40_config.md](40_config.md) ·
-[50_services.md](50_services.md) · [10_scope.md](10_scope.md).
+[41_config_reference.md](41_config_reference.md) · [50_services.md](50_services.md) ·
+[10_scope.md](10_scope.md).
 
 ## Layers (bottom to top)
 
@@ -25,37 +26,57 @@ See also: [30_plugin.md](30_plugin.md) · [40_config.md](40_config.md) ·
 ├─────────────────────────────────────────────────────────┤
 │  components/                                             │
 │  Reusable QML primitives. No business logic.             │
-│  Organized into: controls/, containers/, effects/,       │
-│  filedialog/, images/, misc/, widgets/.                  │
+│  Organized into: containers/, controls/, effects/,       │
+│  filedialog/, images/, misc/, widgets/; shared           │
+│  primitives (Anim, AnchorAnim, StyledRect, StateLayer,   │
+│  CAnim, AnimLoader, Logo) sit at the top level.          │
 ├─────────────────────────────────────────────────────────┤
 │  services/                                               │
 │  QML singletons. Bridge system APIs to QML.              │
 │  State + data + business logic live here.                │
 ├─────────────────────────────────────────────────────────┤
 │  utils/                                                  │
-│  Cross-cutting helpers: paths, search, icons, strings.   │
+│  Cross-cutting helpers: paths, search (fzf), icons,      │
+│  strings, images, system info, network connection state. │
 ├─────────────────────────────────────────────────────────┤
-│  plugin/src/  (C++ → QML types)                          │
-│  Performance-critical: audio, config, shaders, image      │
-│  analysis. Exposed as Caelestia.* QML namespaces.        │
+│  plugin/src/  (C++ -> QML types)                          │
+│  Performance-critical: audio, config, shaders, image     │
+│  analysis, app database, toasts, system usage.           │
+│  Exposed as Caelestia.* QML namespaces.                  │
 └─────────────────────────────────────────────────────────┘
 ```
 
 ## Entry point: `shell.qml`
 
 ```qml
-// shell.qml
 ShellRoot {
-    Background {}        // Wallpaper + visualiser + desktop clock
-    Drawers {}           // Layout orchestrator: bar, sidebar, OSD, etc.
-    AreaPicker {}        // Screen region picker (screenshots)
-    Lock { id: lock }    // Lock screen
-    ConfigToasts {}      // Toasts on config load/save/fail
-    Shortcuts {}         // Global keyboard shortcuts
-    BatteryMonitor {}    // Low battery warnings
-    IdleMonitors { lock: lock }  // Idle → lock/screen-off/suspend
+    id: root
+
+    settings.watchFiles: true
+
+    Binding {
+        target: ShellState
+        property: "shellRoot"
+        value: root
+    }
+
+    GSFLoader {}        // Google Sans Flex font asset
+    ServiceLoader {}    // starts the service singletons
+
+    Background {}       // Wallpaper + visualiser + desktop clock
+    Drawers {}          // Layout orchestrator: bar, sidebar, OSD, etc.
+    AreaPicker {}       // Screen region picker (screenshots)
+    Lock { id: lock }   // Lock screen
+
+    ConfigToasts {}     // Toasts on config load/save/fail
+    Shortcuts {}        // Global keyboard shortcuts
+    BatteryMonitor {}   // Low battery warnings
+    IdleMonitors { lock: lock }  // Idle -> lock/screen-off/suspend
 }
 ```
+
+`settings.watchFiles: true` is what makes edits to the QML tree reload the
+running shell.
 
 ## Key modules
 
@@ -65,63 +86,67 @@ ShellRoot {
 | Dashboard | `modules/dashboard/` | Overlay panel: user info, media, resources, weather, calendar |
 | Launcher | `modules/launcher/` | App launcher with fuzzy search, actions, file browser, wallpaper picker |
 | Lock | `modules/lock/` | Lock screen with PAM auth, media, notifications, weather |
-| Control Center | `modules/controlcenter/` | Settings GUI: appearance, audio, network, bluetooth, notifications, etc. |
 | Notifications | `modules/notifications/` | Popup notifications |
 | Sidebar | `modules/sidebar/` | Notification history sidebar |
 | OSD | `modules/osd/` | On-screen display for volume/brightness changes |
 | Session | `modules/session/` | Power dialog (shutdown, reboot, logout, hibernate) |
-| Utilities | `modules/utilities/` | Quick toggles panel (wifi, bluetooth, mic, game mode, DND, VPN) |
+| Utilities | `modules/utilities/` | Quick toggles panel (wifi, bluetooth, mic, game mode, DND, VPN, cards, toasts) |
 | Drawers | `modules/drawers/` | Layout orchestrator: manages screen regions and panel placement |
 | Background | `modules/background/` | Wallpaper, audio visualiser, desktop clock |
 | Area Picker | `modules/areapicker/` | Screen region selection |
-| Window Info | `modules/windowinfo/` | Window preview/details |
+| Window Info | `modules/windowinfo/` | Window preview/details, sizes from `sizes.winfo.*` |
+| Loaders | `modules/GSFLoader.qml`, `modules/ServiceLoader.qml` | Font asset loading; service start-up |
 
 ## Data flow patterns
 
-1. **System → Service → Module**: C++ types and external processes feed QML
+1. **System -> Service -> Module**: C++ types and external processes feed QML
    singletons in `services/`, which expose properties and signals consumed by
-   `modules/`. Example: `CavaProvider` (C++) → `Audio.qml` → bar visualiser.
+   `modules/`. Example: `CavaProvider` (C++) -> `Audio.qml` -> the *background*
+   visualiser (`modules/background/Visualiser.qml`, driven by
+   `background.visualiser` config).
 
-2. **Config → everywhere**: `GlobalConfig` (C++ singleton) reads
-   `shell.json`, exposes typed sub-objects. Every module reads config
-   properties directly. Changes trigger auto-save.
+2. **Config -> everywhere**: two JSON files hold the typed config tree -
+   assign to the global singleton; auto-save then writes the file. Full rules:
+   [40_config.md](40_config.md), key reference:
+   [41_config_reference.md](41_config_reference.md).
 
-3. **Service → Service**: Some services depend on others.
-   `Network.qml` delegates to `Nmcli.qml`. `Colours.qml` uses
-   `ImageAnalyser` from C++.
+3. **Service -> Service**: Some services depend on others. Network state comes
 
-4. **Module ↔ Module**: Modules communicate via shared state in
-   `services/Visibilities.qml` (panel visibility) and IPC commands
-   (registered in `Shortcuts.qml`).
+4. **Module ↔ Module**: Modules communicate through shared state in
+   `services/ShellState.qml` (per-screen `ScreenState` objects) and through IPC
 
 ## Key patterns
 
 ### Singleton services
-All `services/*.qml` use `pragma Singleton` (except `NotifData.qml` which is
-a per-notification data wrapper). They are registered via `qmldir` files and
-imported by modules.
+All `services/*.qml` declare `pragma Singleton` (`NotifData.qml` is the
+exception: a per-notification data wrapper). Quickshell resolves them by
+directory convention - there are no `qmldir` files in the QML tree; only the
+C++ plugin registers a module, via `qt_add_qml_module`
+(`plugin/cmake/qml-module.cmake`).
 
-### Drawer visibility system
-`services/Visibilities.qml` maps each Hyprland monitor to a
-`DrawerVisibilities` object (`components/DrawerVisibilities.qml`) tracking
-which panels are visible. The `modules/drawers/` module reads this to show/hide
-panels.
+### Screen and panel state
+`services/ShellState.qml` holds one `components/ScreenState.qml` object per
+screen (a `PersistentProperties` instance carrying the drawer visibility flags),
+`modules/drawers/` reads it to show and hide panels
+(`modules/drawers/ContentWindow.qml`, `Interactions.qml`, `Panels.qml`). This
+replaced the older `Visibilities`/`DrawerVisibilities` pair.
 
 ### Popout system
 Bar entries can have popouts (expanded detail panels). Popout state is managed
-in `modules/bar/popouts/PopoutState.qml` and controlled via
-`bar.popouts.*` config options.
+in `modules/bar/popouts/PopoutState.qml`, the popouts themselves in
 
 ### Config-driven behaviour
 Most UI behaviour is configurable. When adding a new option:
 1. Add a C++ config property in the relevant `*config.hpp` under `plugin/src/Caelestia/Config/`.
-2. Use the `CONFIG_PROPERTY` or `CONFIG_SUBOBJECT` macro.
-3. The property appears in QML as `GlobalConfig.<section>.<property>`.
-4. Document it in the README example config.
+2. Use `CONFIG_PROPERTY`, `CONFIG_SUBOBJECT`, `CONFIG_LIST`, or the
+   `*_GLOBAL_*` variants when the option must not vary per monitor.
+3. Rebuild the plugin; the property appears in QML as `Config.<section>.<property>`
+   (screen-aware read) and `GlobalConfig.<section>.<property>` (global write).
+4. Record the key in [41_config_reference.md](41_config_reference.md).
 
 ### Animation system
-`components/Anim.qml` provides a declarative animation API. Recent refactor
-(see git: "use new anim type prop", "use new AnchorAnim component") moved to
-type-based animation shorthands. `components/AnchorAnim.qml` handles
-anchor-property animations. Both use config-driven durations via
-`GlobalConfig.appearance.anim`.
+`components/Anim.qml` provides a declarative animation API; `CAnim.qml` and
+`AnimLoader.qml` cover per-child and loaded-component cases, and
+`components/AnchorAnim.qml` handles anchor-property animations. All of them take
+durations from configuration, which are token values scaled by
+`appearance.anim.durations.scale`.

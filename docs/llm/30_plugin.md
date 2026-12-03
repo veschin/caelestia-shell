@@ -6,14 +6,17 @@ touches: plugin/src/
 
 # C++ QML Plugin
 
-The `plugin/` directory contains C++ code compiled into a QML plugin that
-registers types under `Caelestia.*` namespaces. Performance-critical and
-system-level code lives here; everything else is QML.
 
-See also: [40_config.md](40_config.md) · [50_services.md](50_services.md) ·
-[60_build.md](60_build.md).
+See also: [40_config.md](40_config.md) · [41_config_reference.md](41_config_reference.md) ·
+[50_services.md](50_services.md) · [60_build.md](60_build.md).
 
-## Namespace hierarchy
+## Modules and types
+
+Eight modules are registered with `qt_add_qml_module`
+(`plugin/cmake/qml-module.cmake`): `Caelestia`, `Caelestia.Config`,
+`Caelestia.Blobs`, `Caelestia.Components`, `Caelestia.Images`,
+`Caelestia.Internal`, `Caelestia.Models`, `Caelestia.Services`. Each has its own
+plugin library and its own `CMakeLists.txt` under `plugin/src/Caelestia/`.
 
 ### `Caelestia` (root)
 
@@ -32,14 +35,19 @@ See also: [40_config.md](40_config.md) · [50_services.md](50_services.md) ·
 
 | Type | Source | Purpose |
 |------|--------|---------|
-| `GlobalConfig` | `config.hpp/cpp` | Root config singleton, 16 sub-objects, JSON persistence |
-| `RootConfig` | `rootconfig.hpp/cpp` | Base class: file-backed config with QFileSystemWatcher |
-| `ConfigObject` | `configobject.hpp/cpp` | Base with `CONFIG_PROPERTY` / `CONFIG_SUBOBJECT` macros |
-| `ConfigAttached` | `configattached.hpp/cpp` | Attached property for QML config binding |
-| `Tokens` | `tokens.hpp/cpp` | Material You design token values |
-| `TokensAttached` | `tokensattached.hpp/cpp` | Attached property for token binding |
-| Per-section configs | `*config.hpp` | `AppearanceConfig`, `BarConfig`, `DashboardConfig`, etc. (16 total) |
-| `MonitorConfigManager` | `monitorconfigmanager.hpp/cpp` | Per-monitor config override files |
+| `GlobalConfig` | `config.hpp/cpp` | Root config singleton: 16 section configs plus `paths`, with JSON persistence |
+| `TokenConfig` | `tokens.hpp/cpp` | Design token singleton (the `shell-tokens.json` tree) |
+| `RootConfig` | `rootconfig.hpp/cpp` | Base class: file backend, watcher, debounced save/reload |
+| `ConfigObject` / `ConfigNode` | `configobject.hpp/cpp`, `confignode.hpp/cpp` | Node bases with the `CONFIG_PROPERTY` / `CONFIG_SUBOBJECT` macros |
+| `ConfigList` / `EntryList` / `ListEntry` | `configlist.hpp/cpp` | Ordered lists of `{id, enabled}` elements, editable from QML |
+| `Config` | `configattached.hpp/cpp` | Attached property giving screen-aware read access (`Config.<section>`) |
+| `Tokens` | `tokensattached.hpp/cpp` | Attached property giving screen-aware computed tokens |
+| `MonitorConfigManager` | `monitorconfigmanager.hpp/cpp` | Per-monitor overlay files |
+| `FontStyle` / `FontTokens` / `FontBuilder`, `AnimTokens` | `font.hpp/cpp`, `fontbuilder.hpp/cpp`, `anim.hpp/cpp` | Computed font and animation values exposed to QML |
+| Per-section configs | `*config.hpp` | `AppearanceConfig`, `BarConfig`, `DashboardConfig` and 13 more |
+
+Mechanics, key names and per-monitor rules: [40_config.md](40_config.md) and
+[41_config_reference.md](41_config_reference.md).
 
 ### `Caelestia.Blobs`
 
@@ -59,20 +67,25 @@ Custom-shaped rectangles rendered via GLSL shaders.
 | Type | Source | Purpose |
 |------|--------|---------|
 | `LazyListView` | `lazylistview.hpp/cpp` | Performance-optimized list view with lazy loading |
+| `WavyLine` | `wavyline.hpp/cpp` | Animated wavy separator |
 
-### `Caelestia.Internal`
-
-Internal types not intended for direct QML use (consumed by services).
+### `Caelestia.Images`
 
 | Type | Source | Purpose |
 |------|--------|---------|
-| `ArcGauge` | `arcgauge.hpp/cpp` | Arc gauge QQuickItem |
-| `CachingImageManager` | `cachingimagemanager.hpp/cpp` | Disk-cached image download/management |
+| `IUtils` | `iutils.hpp/cpp` | QML singleton for image helper operations |
+| `ImageCacher` | `imagecacher.hpp/cpp` | Disk cache of downloaded/processed images |
+
+### `Caelestia.Internal`
+
+Internal types consumed by services and modules.
+
+| Type | Source | Purpose |
+|------|--------|---------|
 | `CircularBuffer` | `circularbuffer.hpp/cpp` | Fixed-size ring buffer for time-series data |
 | `CircularIndicatorManager` | `circularindicatormanager.hpp/cpp` | Manages circular progress indicators |
 | `HyprDevices` | `hyprdevices.hpp/cpp` | Hyprland keyboard/mouse device enumeration |
 | `HyprExtras` | `hyprextras.hpp/cpp` | Hyprland IPC extras (dispatch, keyword, applyOptions) |
-| `LogindManager` | `logindmanager.hpp/cpp` | systemd-logind idle/seat management via DBus |
 | `SparklineItem` | `sparklineitem.hpp/cpp` | Sparkline chart QQuickItem |
 | `VisualiserBars` | `visualiserbars.hpp/cpp` | Audio visualiser bar renderer |
 
@@ -80,30 +93,35 @@ Internal types not intended for direct QML use (consumed by services).
 
 | Type | Source | Purpose |
 |------|--------|---------|
-| `FileSystemModel` | `filesystemmodel.hpp/cpp` | File system directory model for launcher file browser |
+| `FileSystemModel` | `filesystemmodel.hpp/cpp` | File system directory model for the launcher file browser |
 
 ### `Caelestia.Services`
 
 | Type | Source | Purpose |
 |------|--------|---------|
-| `Service` | `service.hpp/cpp` | Ref-counted service base class (start/stop lifecycle) |
-| `ServiceRef` | `serviceref.hpp/cpp` | QML-friendly reference to a Service |
+| `Service` / `ServiceRef` / `TickingService` | `service.hpp/cpp`, `serviceref.hpp/cpp`, `tickingservice.hpp/cpp` | Ref-counted service base classes (start/stop lifecycle, periodic tick) |
+| `Cpu`, `Gpu`, `Memory`, `Storage`, `DiskInfo` | `cpu.hpp`, `gpu.hpp`, `memory.hpp`, `storage.hpp`, `diskinfo.hpp` | System resource readings |
+| `UsageFmt` | `usagefmt.hpp/cpp` | Formats usage values for display |
+| `Lyrics`, `LyricCandidate` | `lyrics.hpp/cpp`, `lyriccandidate.hpp/cpp` | Lyrics lookup and results |
+| `SessionManager` | `sessionmanager.hpp/cpp` | Session/power actions (lock, suspend, power off) |
 | `BeatTracker` | `beattracker.hpp/cpp` | Audio beat detection via aubio |
-| `AudioCollector` | `audiocollector.hpp/cpp` | PipeWire audio stream data collection |
-| `AudioProvider` | `audioprovider.hpp/cpp` | Audio data provider for visualisation |
 | `CavaProvider` | `cavaprovider.hpp/cpp` | CAVA audio visualiser data via libcava |
 
 ## Build dependencies
 
 From `plugin/CMakeLists.txt`:
-- Qt 6.9+ (Core, Qml, Gui, Quick, QuickControls2, Concurrent, Sql, Network, DBus, ShaderTools)
-- libqalculate, libpipewire-0.3, aubio, libcava (or cava), fftw
+- Qt 6.9+ (`REQUIRES 6.9`): ShaderTools, Core, Qml, Gui, Quick, QuickControls2,
+  Concurrent, Sql, Network, DBus
+- libqalculate, libpipewire-0.3, aubio, libcava (or cava), libsensors
+  (`cmake/sensorslib.cmake`)
 
 ## Conventions
 
-- All types use `Q_INVOKABLE` for QML-callable methods.
-- Signals are used for async results (no QML promises).
-- Config types use `CONFIG_PROPERTY(type, name, key, default)` macro for
-  declarative property definition with JSON key mapping.
-- Services (`Caelestia.Services`) use ref-counting via `ServiceRef` for
-  lifecycle management.
+- Types meant for QML declare `QML_ELEMENT` (singletons add `QML_SINGLETON`,
+  registered and are consumed through their QML wrappers.
+- Methods callable from QML are marked `Q_INVOKABLE`.
+- Config types use the variadic macros `CONFIG_PROPERTY(Type, name, default)`,
+  `CONFIG_SUBOBJECT`, `CONFIG_LIST` and their `_GLOBAL_` variants. There is no
+  separate JSON key argument: the property name is the key.
+- Services are reference counted through `ServiceRef`, which drives their
+  start/stop lifecycle.

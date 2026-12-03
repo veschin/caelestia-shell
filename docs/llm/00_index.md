@@ -15,12 +15,16 @@ English only. Short, structured, cheap to load. Each entry declares `id` and `ki
   (read before changing any code, to understand where it belongs).
 - [30_plugin.md](30_plugin.md) - C++ QML plugin: namespaces, types, build dependencies
   (read before adding or modifying C++ types under `plugin/src/`).
-- [40_config.md](40_config.md) - configuration system: GlobalConfig, JSON schema, per-monitor overrides
-  (read before adding config options or changing `shell.json` structure).
+- [40_config.md](40_config.md) - configuration system: file layout, typed property tree, QML access, per-monitor overrides
+  (read before touching config files, adding options, or debugging "setting has no effect").
+- [41_config_reference.md](41_config_reference.md) - every key of `shell.json` and `shell-tokens.json` with type, default and global-only marker
+  (read before writing or migrating a config file).
 - [50_services.md](50_services.md) - QML service singletons: what each service provides
   (read before consuming system data in QML or adding a new service).
 - [60_build.md](60_build.md) - build system: CMake, Nix, packaging, CI
   (read before changing build configuration, adding dependencies, or cutting a release).
+- [90_lessons.md](90_lessons.md) - rules born from measured failure; read before repeating a past mistake.
+- [devlog/](devlog/) - per-session journal, append-only. Start with the newest entry.
 - [handoff.md](handoff.md) - next-session action plan. Read first.
 
 ## Kinds

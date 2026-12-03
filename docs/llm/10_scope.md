@@ -15,8 +15,8 @@ See also: [20_architecture.md](20_architecture.md) · [60_build.md](60_build.md)
 ## What this project IS
 
 - A single-process QML application providing: status bar, dashboard, app
-  launcher, lock screen, notification system, control center, OSD, session
-  dialog, sidebar, and utilities panel.
+  launcher, lock screen, notification system, settings app (Nexus), OSD, session
+  dialog, sidebar, utilities panel, window info.
 - A C++ QML plugin (`Caelestia.*` namespaces) for performance-critical code:
   audio processing, image analysis, config persistence, blob rendering, custom
   shaders.
@@ -33,23 +33,26 @@ See also: [20_architecture.md](20_architecture.md) · [60_build.md](60_build.md)
   `services/Hypr.qml` and `plugin/src/Caelestia/Internal/hyprextras.*`. Porting
   to another compositor would require replacing these.
 - **Not a standalone desktop environment.** It depends on external tools:
-  NetworkManager, PipeWire, UPower, systemd-logind, `brightnessctl`, `ddcutil`,
-  `caelestia-cli`, `app2unit`, `swappy`, `libqalculate`.
+  NetworkManager, PipeWire, UPower, `brightnessctl`, `ddcutil`,
+  `caelestia-cli`, `app2unit`, `swappy`, `libqalculate`. Authentication and
 - **Not a widget toolkit.** `components/` are project-internal primitives, not
   a published library.
-- **Not a test suite project.** No automated tests exist. CI runs lint and
-  format checks only (`qml-lint-conventions.py`, `clang-format`). Verification
-  is manual: build + run + visual inspection.
+- **Not a test-suite project.** There is no QML or C++ unit-test suite. CI
+  (`.github/workflows/lint.yml`), and checks formatting and conventions with
+  `qmlformat`, `scripts/qml-lint-conventions.py` and `clang-format`
+  build + run + visual inspection.
 
 ## Hard boundaries
 
 1. **Hyprland dependency** -- `services/Hypr.qml` uses Hyprland's IPC protocol.
-   Swapping compositor means rewriting this service and `plugin/HyprExtras`.
+   Swapping compositor means rewriting this service and
+   `plugin/src/Caelestia/Internal/hyprextras.*`.
 2. **Quickshell dependency** -- the app is a Quickshell config. The entire
    window lifecycle, IPC bridge, and module loading depend on Quickshell APIs.
-3. **Material You theming** -- colours are generated via `Caelestia.Core.ImageAnalyser`
-   (C++) and consumed by `services/Colours.qml`. This is a deep integration, not
-   a surface theming layer.
+3. **Material You theming** -- `services/Colours.qml` loads the colour scheme
+   the `caelestia` CLI writes to `${XDG_STATE_HOME}/caelestia/scheme.json` and
+   takes wallpaper luminance from the C++ `Caelestia.ImageAnalyser`. This is a
+   deep integration, not a surface theming layer.
 4. **JSON config** -- user configuration is `~/.config/caelestia/shell.json`.
    The C++ `GlobalConfig` system reads/writes this. Adding options requires
    changes in both C++ config classes and QML consumers.
@@ -58,9 +61,10 @@ See also: [20_architecture.md](20_architecture.md) · [60_build.md](60_build.md)
 
 - **Adding non-Hyprland compositor support** -- would require abstracting the
   Hyprland IPC layer. Current architecture has no abstraction for this.
-- **Adding a test framework** -- no test infrastructure exists. The QML nature
-  makes unit testing difficult; integration testing would need a running
-  Quickshell instance with mocked services.
+- **Adding a test framework** -- only the offline shell harness in `tests/`
+  exists; nothing covers QML. The QML nature makes unit testing difficult;
+  integration testing would need a running Quickshell instance with mocked
+  services.
 - **Extracting components/ into a shared library** -- the components use
   project-specific services and config singletons. Extraction would require
   dependency inversion that does not exist.

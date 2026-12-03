@@ -6,21 +6,21 @@ touches: CMakeLists.txt, flake.nix, nix/, extras/, scripts/, .github/
 
 # Build and Packaging
 
-CMake-based build with three independently buildable modules, Nix flake
-packaging, and AUR distribution.
+CMake-based build with four independently buildable modules, a Nix flake,
 
 See also: [30_plugin.md](30_plugin.md) · [10_scope.md](10_scope.md).
 
 ## CMake structure
 
-Top-level `CMakeLists.txt` controls three modules via `ENABLE_MODULES` cache
-variable (default: `extras;plugin;shell`):
+Top-level `CMakeLists.txt` selects modules through the `ENABLE_MODULES` cache
+variable (default: `extras;plugin;shell;m3shapes`, `CMakeLists.txt:39`):
 
 | Module | Source | Output |
 |--------|--------|--------|
-| `extras` | `extras/version.cpp` | `version` CLI binary (prints name, version, git revision, distributor) |
-| `plugin` | `plugin/src/` | C++ QML plugin (`libcaelestia-qml-plugin.so`) |
-| `shell` | `components/`, `modules/`, `services/`, `utils/`, `assets/`, `shell.qml` | Quickshell config installation |
+| `extras` | `extras/version.cpp` | `version` CLI binary (name, version, git revision, distributor) |
+
+A build needs `VERSION` and `GIT_REVISION`; a non-git source tree must pass them
+explicitly, otherwise configuration fails (`CMakeLists.txt:14-25`).
 
 ### Build commands
 
@@ -41,9 +41,9 @@ C++20 with strict warnings: `-Wall -Wextra -Wpedantic -Wshadow -Wconversion
 
 | CMake variable | Default | Purpose |
 |----------------|---------|---------|
-| `INSTALL_LIBDIR` | `usr/lib/caelestia` | Libraries (beat detector) |
-| `INSTALL_QMLDIR` | `usr/lib/qt6/qml` | QML plugin |
-| `INSTALL_QSCONFDIR` | `etc/xdg/quickshell/caelestia` | Quickshell config |
+| `INSTALL_QMLDIR` | `${CMAKE_INSTALL_LIBDIR}/qt6/qml` | QML plugin modules |
+| `INSTALL_QSCONFDIR` | `${CMAKE_INSTALL_SYSCONFDIR}/xdg/quickshell/caelestia` | Quickshell config |
+
 
 ## Nix
 
@@ -71,36 +71,48 @@ nix develop                  # dev shell
 programs.caelestia = {
   enable = true;
   systemd.enable = true;
-  settings.bar.status.showBattery = false;
+  settings.bar.statusIcons = [
+    { id = "lockStatus"; enabled = true; }
+    { id = "network"; enabled = true; }
+    { id = "bluetooth"; enabled = true; }
+    { id = "battery"; enabled = false; }
+  ];
   cli.enable = true;
 };
 ```
 
-Builds three separate derivations: `caelestia-extras`, `caelestia-qml-plugin`,
-`caelestia-shell` (wraps Quickshell). Uses `clangStdenv`.
+Four derivations are built: `caelestia-extras`, `caelestia-qml-plugin`,
+`caelestia-m3shapes` and the shell wrapper (`nix/default.nix:55-140`), all with
+`clangStdenv`. Version is `1.0.0`, distributor `nix-flake`.
 
 ## CI
 
-`.github/workflows/`:
+`.github/workflows/` holds six workflows:
 
 | Workflow | Purpose |
 |----------|---------|
-| `check-format.yml` | `clang-format` for C++, QML format check |
-| `lint.yml` | `scripts/qml-lint-conventions.py` for QML lint |
+| `check-format.yml` | `qmlformat` + `scripts/qml-lint-conventions.py` (job `check-qml`), `clang-format` (job `check-cpp`) |
+| `build-nix.yml` | `nix build` on pushes to `main` (job `build`) |
 | `release.yml` | Automated release on tag |
-| `update-flake-inputs.yml` | Auto-update flake lock file |
-| `update-image.yml` | Auto-update container/image |
+| `update-flake-inputs.yml` | Updates the flake lock, then runs a headless Sway smoke test |
+| `update-image.yml` | Rebuilds the container image |
+
+The `qmllint` file list in `lint.yml:41` still excludes the deleted
+`modules/controlcenter/` path - harmless today, but the filter no longer matches
+anything.
 
 ## Runtime dependencies
 
-From README and Nix derivation: `caelestia-cli`, `quickshell-git`, `ddcutil`,
-`brightnessctl`, `app2unit`, `libcava`, `networkmanager`, `lm-sensors`,
-`fish`, `aubio`, `libpipewire`, `qt6-declarative`, `material-symbols`,
-`caskaydia-cove-nerd`, `swappy`, `libqalculate`, `bash`, `wl-clipboard`,
-`hyprland`.
+From the README and the Nix derivation (`nix/default.nix:40-52`):
+`caelestia-cli`, `quickshell-git`, `ddcutil`, `brightnessctl`, `libcava`,
+`networkmanager`, `lm-sensors`, `fish`, `aubio`, `libpipewire`,
+`qt6-declarative`, `material-symbols`, `caskaydia-cove-nerd`, `swappy`,
+`libqalculate`, `bash`, `wl-clipboard`, `hyprland`.
 
 ## Lint and format
 
 - **C++ format**: `.clang-format` at repo root.
-- **QML lint**: `scripts/qml-lint-conventions.py`.
-- No automated tests. CI checks format and lint only.
+- **QML conventions**: `scripts/qml-lint-conventions.py` (section order, import
+  order, blank lines). It reports pre-existing violations; the current tree is
+  not clean.
+- **QML/C++ static analysis**: `qmllint` and a clazy build in `lint.yml`.
