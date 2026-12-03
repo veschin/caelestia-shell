@@ -86,6 +86,7 @@ running shell.
 | Dashboard | `modules/dashboard/` | Overlay panel: user info, media, resources, weather, calendar |
 | Launcher | `modules/launcher/` | App launcher with fuzzy search, actions, file browser, wallpaper picker |
 | Lock | `modules/lock/` | Lock screen with PAM auth, media, notifications, weather |
+| Nexus | `modules/nexus/` | Settings app: page registry plus pages for apps, audio, bluetooth, language and region, network, panels, services, wallpaper and style, about. Opens in its own window or inside a bar popout. Writes go to `GlobalConfig` |
 | Notifications | `modules/notifications/` | Popup notifications |
 | Sidebar | `modules/sidebar/` | Notification history sidebar |
 | OSD | `modules/osd/` | On-screen display for volume/brightness changes |
@@ -106,14 +107,27 @@ running shell.
    `background.visualiser` config).
 
 2. **Config -> everywhere**: two JSON files hold the typed config tree -
+   `shell.json` (`GlobalConfig`) and `shell-tokens.json` (`TokenConfig`).
+   A window binds the attached `Config.screen` and `Tokens.screen` of its
+   content item to its screen's name, and the components inside read through
+   them. Only `Tokens.sizes` comes from the per-monitor token file; token
+   transparency, animation curves and global-only config keys stay global.
+   Writers (the Nexus pages, `services/VPN.qml`)
    assign to the global singleton; auto-save then writes the file. Full rules:
    [40_config.md](40_config.md), key reference:
    [41_config_reference.md](41_config_reference.md).
 
 3. **Service -> Service**: Some services depend on others. Network state comes
+   from `Nmcli.qml`; `VPN.qml` is a separate provider service with its own
+   `connected` / `active` API rather than a mirror of `Nmcli`. `Colours.qml`
+   uses the C++ `ImageAnalyser` for wallpaper luminance.
 
 4. **Module ↔ Module**: Modules communicate through shared state in
    `services/ShellState.qml` (per-screen `ScreenState` objects) and through IPC
+   handlers: eight live in services (Audio, Brightness, GameMode, Hypr,
+   IdleInhibitor, Notifs, Players, Wallpapers), five in modules (`drawers`,
+   `nexus` and `toaster` in `Shortcuts.qml`, `lock` in the lock screen,
+   `picker` in the area picker).
 
 ## Key patterns
 
@@ -127,6 +141,8 @@ C++ plugin registers a module, via `qt_add_qml_module`
 ### Screen and panel state
 `services/ShellState.qml` holds one `components/ScreenState.qml` object per
 screen (a `PersistentProperties` instance carrying the drawer visibility flags),
+created by a `Variants` over `Screens.screens`; `ShellState.forScreen(screen)`
+returns the existing instance or `null`.
 `modules/drawers/` reads it to show and hide panels
 (`modules/drawers/ContentWindow.qml`, `Interactions.qml`, `Panels.qml`). This
 replaced the older `Visibilities`/`DrawerVisibilities` pair.
@@ -134,6 +150,8 @@ replaced the older `Visibilities`/`DrawerVisibilities` pair.
 ### Popout system
 Bar entries can have popouts (expanded detail panels). Popout state is managed
 in `modules/bar/popouts/PopoutState.qml`, the popouts themselves in
+`modules/bar/popouts/`, and the `bar.popouts.*` flags decide whether the
+status-icon, tray and active-window entries expand.
 
 ### Config-driven behaviour
 Most UI behaviour is configurable. When adding a new option:

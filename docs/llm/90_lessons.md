@@ -32,6 +32,7 @@ probe reported none after the file was rewritten in the current shape.
 2. Never infer a key from a component's read site. Reading a key the schema does
    not declare is legal QML and yields `undefined`, so a gate built on it never
    fires - `Config.bar.status?.showVpn` in `modules/bar/components/StatusIcons.qml`
+   was the live example until it became an explicit `active: true`.
 3. A documentation claim about a mechanism is verifiable with a single grep. Write
    the citation next to the claim or leave the claim out.
 

@@ -8,6 +8,7 @@ touches: plugin/src/Caelestia/Config/
 
 Configuration is a tree of typed C++ objects under `plugin/src/Caelestia/Config/`,
 serialized to JSON files under `~/.config/caelestia/`. The shell ships no default
+file: options absent on the first load keep the defaults compiled into the
 classes. QML never parses JSON; it reads typed properties.
 
 See also: [41_config_reference.md](41_config_reference.md) (every key, type and
@@ -47,10 +48,31 @@ name, for example `DP-1`.
 
 ## Loading, validation and saving
 
+- Loading runs synchronously in the constructor of the singleton or overlay;
+  initial error and unknown-option signals are deferred by one event-loop tick
+  so QML can connect, and `loaded` is emitted after every successful reload
+  (`rootconfig.cpp:86-91,254-262`). A reload only assigns the keys present in
+  the new file: a key deleted from the file keeps its previous in-memory value
+  until the shell restarts.
+- A key that matches a writable declared property is written into it; one that
+  matches a read-only computed property (a derived rounding step, for example)
+  is ignored without a report. A key that matches nothing is **kept verbatim**,
+  re-written on save, and reported through `unknownOption(key, screen)` on
+  every successful load (`configobject.cpp:23-72`;
+  `rootconfig.cpp:240-258`). `modules/ConfigToasts.qml` turns each report into
+  an "Unknown option in config" (or "token config") toast. No key is silently
+  dropped, and none is silently honoured: an unknown key has no effect until it
+  is corrected.
 - Saving writes only keys that were loaded or explicitly set, plus the unknown
   keys; defaults are never dumped into the file (`configobject.cpp:82-135`).
   A file therefore stays minimal, and stale keys survive until deleted by hand.
+- Automatic save: any property change outside a load -> 500 ms debounce ->
+  indented JSON write, directories created on demand; nothing is saved after a
+  failed load (`rootconfig.cpp:42,47-68,151-173`).
 - External edit: the file and its nearest existing ancestor directory are
+  watched; a change reloads after a 50 ms debounce, but only when the
+  size/mtime signature differs, and every watcher event is ignored for 2 s
+  after a save is scheduled (`rootconfig.cpp:66-76,125-173`).
 - Parse failure: three retries 50 ms apart, then `loadFailed`, and saving is
   blocked until a load succeeds so a file that failed to parse is never
   overwritten (`rootconfig.cpp:115-121,175-222`).
@@ -73,6 +95,9 @@ reports:
 spacing, padding and fonts come from the screen's appearance config; sizes come
 from the screen's token config; animation and transparency are always global.
 
+Both attachments propagate the screen down the attached-object tree
+(`configattached.cpp:24-46`, `tokensattached.cpp:36-79`). Screen-aware windows
+bind it on the window's content item as a live binding:
 
 ```qml
 contentItem.Config.screen: screen.name
@@ -81,6 +106,7 @@ contentItem.Tokens.screen: screen.name
 
 (`components/containers/StyledWindow.qml:13-14`; the same two lines appear in
 `modules/lock/LockSurface.qml:19-20` and `modules/nexus/WindowFactory.qml:41-42`.)
+Item descendants inherit it; detached objects do not (see below).
 
 Reads and writes differ on purpose: reads through the attached `Config` follow
 the window's screen, while writers - the Nexus settings pages and the couple of
@@ -114,6 +140,12 @@ rather than an error.
 - An overlay holds only the keys present in its own file; every other value is
   synced from the global instance and follows later global changes
   (`confignode.cpp:31-43`, `configobject.cpp:194-247`).
+- Keys declared `CONFIG_GLOBAL_PROPERTY` are global-only: an overlay leaves
+  them out when it is saved, and reading or writing one on an overlay logs a
+  warning (`configobject.hpp:57-83`, `configobject.cpp:87-93`). The overlay
+  loader still assigns such a key when its file contains one (after logging a
+  warning), so a global-only key belongs in the global file only. The complete
+  set is marked in [41_config_reference.md](41_config_reference.md).
 - Overlay signals are re-emitted on the global singleton together with the
   screen name (`monitorconfigmanager.cpp:44-49,63-69`).
 - Token overlays only affect `sizes.*`. The `appearance.*` token groups are bound
@@ -152,6 +184,7 @@ a migration note belongs in the release notes and in
 | Warning "Reading global-only option ... on per-monitor overlay" | The key is global by design | Move it to the global file |
 | Warning "Config.<section> accessed without a screen set on \<class\>" | The object never inherited a screen | Read config inside a window-owned item |
 | Toast "Failed to parse config" | Invalid JSON; saving is blocked | Fix the syntax; the shell retries the load |
+| Edits ignored | Within 2 s of a shell save, same size and mtime, or the load failed | Touch the file so the signature changes, then check for a parse toast |
 | A gate that never works | The component reads a key the schema does not declare, so the value is `undefined` and the comparison passes | Compare the read against [41_config_reference.md](41_config_reference.md). The last instance in the tree - `Config.bar.status?.showVpn` in `modules/bar/components/StatusIcons.qml`, which kept the VPN icon permanently active - was replaced by an explicit `active: true` on 2026-09-19 |
 
 ## Verification

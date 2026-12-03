@@ -35,11 +35,17 @@ See also: [20_architecture.md](20_architecture.md) · [60_build.md](60_build.md)
 - **Not a standalone desktop environment.** It depends on external tools:
   NetworkManager, PipeWire, UPower, `brightnessctl`, `ddcutil`,
   `caelestia-cli`, `app2unit`, `swappy`, `libqalculate`. Authentication and
+  idle detection come from Quickshell's own service modules (PAM for the lock
+  screen); session power actions talk to logind directly from the C++
+  `SessionManager`.
 - **Not a widget toolkit.** `components/` are project-internal primitives, not
   a published library.
 - **Not a test-suite project.** There is no QML or C++ unit-test suite. CI
+  builds under `clazy -Werror`, runs `qmllint` over the QML tree
   (`.github/workflows/lint.yml`), and checks formatting and conventions with
   `qmlformat`, `scripts/qml-lint-conventions.py` and `clang-format`
+  (`.github/workflows/check-format.yml`). Apart from the offline shell tests
+  for the `assets/` usage-limit helpers, verification of behaviour is manual:
   build + run + visual inspection.
 
 ## Hard boundaries

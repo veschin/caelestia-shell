@@ -6,6 +6,9 @@ touches: plugin/src/
 
 # C++ QML Plugin
 
+The `plugin/` directory compiles into eight QML modules, `Caelestia` and seven
+`Caelestia.*` submodules. Performance-critical and system-level code lives
+here; everything else is QML.
 
 See also: [40_config.md](40_config.md) · [41_config_reference.md](41_config_reference.md) ·
 [50_services.md](50_services.md) · [60_build.md](60_build.md).
@@ -68,12 +71,14 @@ Custom-shaped rectangles rendered via GLSL shaders.
 |------|--------|---------|
 | `LazyListView` | `lazylistview.hpp/cpp` | Performance-optimized list view with lazy loading |
 | `WavyLine` | `wavyline.hpp/cpp` | Animated wavy separator |
+| `ButtonRow` | `buttonrow.hpp/cpp` | Horizontal button row; re-lays out neighbours as a button expands |
 
 ### `Caelestia.Images`
 
 | Type | Source | Purpose |
 |------|--------|---------|
 | `IUtils` | `iutils.hpp/cpp` | QML singleton for image helper operations |
+| `CachingImageProvider` | `cachingimageprovider.hpp/cpp` | `QQuickAsyncImageProvider` backed by the on-disk cache |
 | `ImageCacher` | `imagecacher.hpp/cpp` | Disk cache of downloaded/processed images |
 
 ### `Caelestia.Internal`
@@ -84,6 +89,7 @@ Internal types consumed by services and modules.
 |------|--------|---------|
 | `CircularBuffer` | `circularbuffer.hpp/cpp` | Fixed-size ring buffer for time-series data |
 | `CircularIndicatorManager` | `circularindicatormanager.hpp/cpp` | Manages circular progress indicators |
+| `LinearIndicatorManager` / `LinearIndicatorSegment` | `linearindicatormanager.hpp/cpp` | Linear progress indicator and its segments |
 | `HyprDevices` | `hyprdevices.hpp/cpp` | Hyprland keyboard/mouse device enumeration |
 | `HyprExtras` | `hyprextras.hpp/cpp` | Hyprland IPC extras (dispatch, keyword, applyOptions) |
 | `SparklineItem` | `sparklineitem.hpp/cpp` | Sparkline chart QQuickItem |
@@ -102,9 +108,11 @@ Internal types consumed by services and modules.
 | `Service` / `ServiceRef` / `TickingService` | `service.hpp/cpp`, `serviceref.hpp/cpp`, `tickingservice.hpp/cpp` | Ref-counted service base classes (start/stop lifecycle, periodic tick) |
 | `Cpu`, `Gpu`, `Memory`, `Storage`, `DiskInfo` | `cpu.hpp`, `gpu.hpp`, `memory.hpp`, `storage.hpp`, `diskinfo.hpp` | System resource readings |
 | `UsageFmt` | `usagefmt.hpp/cpp` | Formats usage values for display |
+| `sensorslib` | `sensorslib.hpp/cpp` | C++ namespace wrapping lm-sensors (compiled against libsensors); not a QML type |
 | `Lyrics`, `LyricCandidate` | `lyrics.hpp/cpp`, `lyriccandidate.hpp/cpp` | Lyrics lookup and results |
 | `SessionManager` | `sessionmanager.hpp/cpp` | Session/power actions (lock, suspend, power off) |
 | `BeatTracker` | `beattracker.hpp/cpp` | Audio beat detection via aubio |
+| `AudioCollector` / `AudioProvider` | `audiocollector.hpp/cpp`, `audioprovider.hpp/cpp` | PipeWire stream data collection; C++ base of `BeatTracker` and `CavaProvider`, not registered to QML |
 | `CavaProvider` | `cavaprovider.hpp/cpp` | CAVA audio visualiser data via libcava |
 
 ## Build dependencies
@@ -118,8 +126,12 @@ From `plugin/CMakeLists.txt`:
 ## Conventions
 
 - Types meant for QML declare `QML_ELEMENT` (singletons add `QML_SINGLETON`,
+  config sub-objects use `QML_ANONYMOUS`, `LyricCandidate` is exposed as the
+  value type `lyricCandidate`); several services are deliberately not
   registered and are consumed through their QML wrappers.
 - Methods callable from QML are marked `Q_INVOKABLE`.
+- Asynchronous results arrive through signals or `QJSValue` callbacks
+  (`Requests.get`); there are no QML promises.
 - Config types use the variadic macros `CONFIG_PROPERTY(Type, name, default)`,
   `CONFIG_SUBOBJECT`, `CONFIG_LIST` and their `_GLOBAL_` variants. There is no
   separate JSON key argument: the property name is the key.
