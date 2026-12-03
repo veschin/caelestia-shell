@@ -17,6 +17,9 @@ Searcher {
 
     property bool showPreview: false
     readonly property string current: showPreview ? previewPath : actualCurrent
+    readonly property string portraitCurrent: !showPreview && portraitPair[0] === actualCurrent
+        ? portraitPair[1] : current
+    property var portraitPair: []
     property string previewPath
     property string actualCurrent
     property bool previewColourLock
@@ -75,6 +78,10 @@ Searcher {
             root.setWallpaper(path);
         }
 
+        function getPortrait(): string {
+            return root.portraitCurrent;
+        }
+
         function list(): string {
             return root.list.map(w => w.path).join("\n");
         }
@@ -100,6 +107,23 @@ Searcher {
             root.actualCurrent = root.fallback;
             root.previewColourLock = false;
             Quickshell.execDetached(["caelestia", "wallpaper", "-f", root.fallback, ...root.smartArg]);
+        }
+    }
+
+    FileView {
+        path: `${Paths.state}/wallpaper/portrait.json`
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoadFailed: root.portraitPair = []
+        onLoaded: {
+            try {
+                const pair = JSON.parse(text());
+                root.portraitPair = Array.isArray(pair) && pair.length === 2
+                    && typeof pair[0] === "string" && typeof pair[1] === "string" ? pair : [];
+            } catch (_) {
+                root.portraitPair = [];
+            }
         }
     }
 

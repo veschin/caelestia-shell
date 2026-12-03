@@ -47,7 +47,9 @@ Variants {
                 anchors.fill: parent
                 active: Config.background.wallpaperEnabled
 
-                sourceComponent: Wallpaper {}
+                sourceComponent: Wallpaper {
+                    source: width < height ? Wallpapers.portraitCurrent : Wallpapers.current
+                }
             }
 
             Visualiser {
