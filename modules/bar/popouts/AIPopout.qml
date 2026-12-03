@@ -13,15 +13,21 @@ import QtQuick.Layouts
 ColumnLayout {
     id: root
 
+    property double nowMs: Date.now()
     property var codexData: emptyProvider()
-    property var codexSecondData: emptyProvider()
     property var zaiData: emptyProvider()
-    property var kimiData: emptyProvider()
     property var openCodeData: emptyProvider()
     property var alibabaData: emptyProvider()
     property var deepseekData: emptyProvider()
 
-
+    function reloadAll(): void {
+        nowMs = Date.now();
+        codexFile.reload();
+        zaiFile.reload();
+        openCodeFile.reload();
+        alibabaFile.reload();
+        deepseekFile.reload();
+    }
     function emptyProvider(): var {
         return {
             limits: [],
@@ -91,11 +97,13 @@ ColumnLayout {
         return Math.round(utilization) + "%";
     }
 
-    function formatReset(iso: string): string {
+    function formatReset(iso: string, nowMs: double): string {
         if (!iso)
             return "";
 
-        const diff = new Date(iso) - new Date();
+        const diff = new Date(iso).getTime() - nowMs;
+        if (!Number.isFinite(diff))
+            return "";
         if (diff <= 0)
             return qsTr("soon");
 
@@ -113,57 +121,65 @@ ColumnLayout {
     spacing: 0
 
     FileView {
+        id: codexFile
         path: Quickshell.env("HOME") + "/.cache/codex-limits.json"
-        onLoaded: root.codexData = root.parseProvider(text())
+        onLoaded: {
+            root.nowMs = Date.now();
+            root.codexData = root.parseProvider(text());
+        }
         watchChanges: true
         onFileChanged: reload()
     }
 
     FileView {
-        path: Quickshell.env("HOME") + "/.cache/codex1-limits.json"
-        onLoaded: root.codexSecondData = root.parseProvider(text())
-        watchChanges: true
-        onFileChanged: reload()
-    }
-
-    FileView {
+        id: zaiFile
         path: Quickshell.env("HOME") + "/.cache/zai-limits.json"
-        onLoaded: root.zaiData = root.parseProvider(text())
+        onLoaded: {
+            root.nowMs = Date.now();
+            root.zaiData = root.parseProvider(text());
+        }
         watchChanges: true
         onFileChanged: reload()
     }
 
     FileView {
-        path: Quickshell.env("HOME") + "/.cache/kimi-code-limits.json"
-        onLoaded: root.kimiData = root.parseProvider(text())
-        watchChanges: true
-        onFileChanged: reload()
-    }
-
-    FileView {
+        id: openCodeFile
         path: Quickshell.env("HOME") + "/.cache/opencode-go-limits.json"
-        onLoaded: root.openCodeData = root.parseProvider(text())
+        onLoaded: {
+            root.nowMs = Date.now();
+            root.openCodeData = root.parseProvider(text());
+        }
         watchChanges: true
         onFileChanged: reload()
     }
 
     FileView {
+        id: alibabaFile
         path: Quickshell.env("HOME") + "/.cache/alibaba-token-plan-limits.json"
-        onLoaded: root.alibabaData = root.parseProvider(text())
+        onLoaded: {
+            root.nowMs = Date.now();
+            root.alibabaData = root.parseProvider(text());
+        }
         watchChanges: true
         onFileChanged: reload()
     }
 
     FileView {
+        id: deepseekFile
         path: Quickshell.env("HOME") + "/.cache/deepseek-limits.json"
-        onLoaded: root.deepseekData = root.parseProvider(text())
+        onLoaded: {
+            root.nowMs = Date.now();
+            root.deepseekData = root.parseProvider(text());
+        }
         watchChanges: true
         onFileChanged: reload()
     }
+
     Process {
         id: usageProc
 
         command: ["bash", Quickshell.env("HOME") + "/.local/bin/omp-usage-refresh.sh"]
+        onExited: root.reloadAll()
     }
 
     Component.onCompleted: usageProc.running = true
@@ -232,7 +248,7 @@ ColumnLayout {
             Layout.preferredWidth: 62
             Layout.minimumWidth: 62
             Layout.maximumWidth: 62
-            text: root.formatReset(String(limitRow.limit.reset || ""))
+            text: root.formatReset(String(limitRow.limit.reset || ""), root.nowMs)
             font.pointSize: Tokens.font.body.small.pointSize * 0.83
             font.family: Tokens.font.mono.medium.family
             color: Colours.palette.m3onSurfaceVariant
@@ -347,11 +363,17 @@ ColumnLayout {
 
 
     ServiceRow {
+        title: qsTr("Codex / ChatGPT")
+        fallback: ""
+        providerData: root.codexData
+        last: false
+    }
+
+    ServiceRow {
         title: qsTr("Z.AI Coding")
         fallback: ""
         providerData: root.zaiData
         last: false
-
     }
 
     ServiceRow {

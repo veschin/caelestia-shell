@@ -840,6 +840,143 @@ test_generic_opencode() {
     rm -f "$fixture"
 }
 
+test_stale_cache_expiry() {
+    local helper="/home/veschin/.local/bin/omp-usage-limits.sh"
+    echo "=== Test: stale cache expires on failure, fresh cache preserved ==="
+
+    # Seed a valid cache entry for alibaba-token-plan
+    cat > "$HOME/.cache/alibaba-token-plan-limits.json" <<'END_JSON'
+{"limits":[{"label":"7 Day Credits","utilization":12,"resets_at":"2026-09-24T07:54:00Z"}],"subscription":"","service":"alibaba-token-plan"}
+END_JSON
+
+    local fixture
+    fixture=$(mktemp)
+    cat > "$fixture" <<'END_JSON'
+{"generatedAt":0,"reports":[],"accountsWithoutUsage":[{"provider":"alibaba-token-plan","type":"api_key"}]}
+END_JSON
+    export OMP_FIXTURE="$fixture"
+
+    # Fresh cache (just created) should be preserved on transient empty report
+    local fresh_out
+    fresh_out=$(OMP_USAGE_CACHE_MAX_AGE=1800 bash "$helper" alibaba-token-plan 2>&1 || true)
+    assert_eq "fresh cache preserved" "12" "$(echo "$fresh_out" | jq -r '.limits[0].utilization')"
+
+    # Age the cache file past TTL (2 hours ago) -> must be overwritten with error
+    touch -d "2 hours ago" "$HOME/.cache/alibaba-token-plan-limits.json"
+    local stale_out
+    stale_out=$(OMP_USAGE_CACHE_MAX_AGE=1800 bash "$helper" alibaba-token-plan 2>&1 || true)
+    assert_eq "stale cache replaced with error" "session expired (re-login)" "$(echo "$stale_out" | jq -r '.error // empty')"
+    assert_eq "stale cache file updated on disk" "session expired (re-login)" "$(jq -r '.error // empty' "$HOME/.cache/alibaba-token-plan-limits.json")"
+
+    rm -f "$fixture"
+}
+
+test_direct_zai_fallback() {
+    local helper="/home/veschin/.local/bin/omp-usage-limits.sh"
+    echo "=== Test: direct ZAI fallback when omp usage omits zai ==="
+
+    local td_bin
+    td_bin=$(mktemp -d)
+    cat > "$td_bin/pi" <<'SCRIPT'
+#!/bin/bash
+if [ "${1:-}" = "usage" ]; then
+    echo '{"generatedAt":0,"reports":[],"accountsWithoutUsage":[{"provider":"zai","type":"api_key"}]}'
+elif [ "${1:-}" = "token" ] && [ "${2:-}" = "zai" ]; then
+    echo "fake-zai-key"
+else
+    exit 1
+fi
+SCRIPT
+    cat > "$td_bin/fake-curl" <<'SCRIPT'
+#!/bin/bash
+cat <<'END_JSON'
+{"code":200,"msg":"Operation successful","data":{"limits":[{"type":"TIME_LIMIT","unit":5,"number":1,"usage":4000,"currentValue":0,"remaining":4000,"percentage":0,"nextResetTime":1798906242998,"usageDetails":[{"modelCode":"search-prime","usage":0},{"modelCode":"web-reader","usage":0},{"modelCode":"zread","usage":0}]},{"type":"TOKENS_LIMIT","unit":3,"number":5,"percentage":1,"nextResetTime":1796294710703},{"type":"TOKENS_LIMIT","unit":6,"number":1,"percentage":20,"nextResetTime":1796832642984}],"level":"max"},"success":true}
+END_JSON
+SCRIPT
+    chmod +x "$td_bin/pi" "$td_bin/fake-curl"
+
+    local output
+    output=$(PI_BIN="$td_bin/pi" OMP_USAGE_CURL_BIN="$td_bin/fake-curl" bash "$helper" zai 2>&1 || true)
+
+    assert_eq "direct zai subscription" "max" "$(echo "$output" | jq -r '.subscription')"
+    assert_eq "direct zai limit count" "3" "$(echo "$output" | jq -r '.limits | length')"
+    assert_eq "direct zai first label (5h)" "ZAI 5 Hours Token Quota" "$(echo "$output" | jq -r '.limits[0].label')"
+    assert_eq "direct zai first utilization" "1" "$(echo "$output" | jq -r '.limits[0].utilization')"
+    assert_eq "direct zai second label (Weekly)" "ZAI Weekly Token Quota" "$(echo "$output" | jq -r '.limits[1].label')"
+    assert_eq "direct zai second utilization" "20" "$(echo "$output" | jq -r '.limits[1].utilization')"
+    assert_eq "direct zai third label (Zread)" "ZAI Zread Quota" "$(echo "$output" | jq -r '.limits[2].label')"
+
+    rm -rf "$td_bin"
+}
+
+test_direct_opencode_go_fallback() {
+    local helper="/home/veschin/.local/bin/omp-usage-limits.sh"
+    echo "=== Test: direct OpenCode Go fallback when omp usage omits opencode-go ==="
+
+    local td_bin
+    td_bin=$(mktemp -d)
+    cat > "$td_bin/pi" <<'SCRIPT'
+#!/bin/bash
+if [ "${1:-}" = "usage" ]; then
+    echo '{"generatedAt":0,"reports":[]}'
+elif [ "${1:-}" = "token" ] && [ "${2:-}" = "opencode-go" ]; then
+    echo "fake-oc-token"
+else
+    exit 1
+fi
+SCRIPT
+    cat > "$td_bin/fake-curl" <<'SCRIPT'
+#!/bin/bash
+cat <<'END_JSON'
+{"usage":{"rolling":{"status":"ok","percent":0,"resetsAt":"2026-12-03T10:51:16.766Z"},"weekly":{"status":"ok","percent":40,"resetsAt":"2026-12-07T00:00:00.000Z"},"monthly":{"status":"ok","percent":20,"resetsAt":"2027-01-01T07:04:46.000Z"}}}
+END_JSON
+SCRIPT
+    chmod +x "$td_bin/pi" "$td_bin/fake-curl"
+
+    local output
+    output=$(PI_BIN="$td_bin/pi" OMP_USAGE_CURL_BIN="$td_bin/fake-curl" bash "$helper" opencode-go 2>&1 || true)
+
+    assert_eq "direct opencode subscription" "OpenCode Go" "$(echo "$output" | jq -r '.subscription')"
+    assert_eq "direct opencode limit count" "3" "$(echo "$output" | jq -r '.limits | length')"
+    assert_eq "direct opencode 5h util" "0" "$(echo "$output" | jq -r '.limits[0].utilization')"
+    assert_eq "direct opencode weekly util" "40" "$(echo "$output" | jq -r '.limits[1].utilization')"
+    assert_eq "direct opencode monthly util" "20" "$(echo "$output" | jq -r '.limits[2].utilization')"
+    assert_eq "direct opencode weekly reset" "2026-12-07T00:00:00.000Z" "$(echo "$output" | jq -r '.limits[1].resets_at')"
+
+    rm -rf "$td_bin"
+}
+
+test_deepseek_balance() {
+    local helper="/home/veschin/.local/bin/deepseek-limits.sh"
+    echo "=== Test: deepseek-limits.sh depleted and positive balances ==="
+
+    local td_bin
+    td_bin=$(mktemp -d)
+
+    cat > "$td_bin/curl-depleted" <<'SCRIPT'
+#!/bin/bash
+echo '{"is_available":false,"balance_infos":[{"currency":"USD","total_balance":"-0.00","granted_balance":"0.00","topped_up_balance":"-0.00"}]}'
+SCRIPT
+    cat > "$td_bin/curl-positive" <<'SCRIPT'
+#!/bin/bash
+echo '{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"5.25","granted_balance":"0.00","topped_up_balance":"5.25"}]}'
+SCRIPT
+    chmod +x "$td_bin/curl-depleted" "$td_bin/curl-positive"
+
+    local dep_out pos_out
+    dep_out=$(DEEPSEEK_API_KEY="fake" DEEPSEEK_CURL_BIN="$td_bin/curl-depleted" bash "$helper" 2>&1 || true)
+    assert_eq "deepseek depleted text" '$0.00' "$(echo "$dep_out" | jq -r '.limits[0].text')"
+    assert_eq "deepseek depleted util" "100" "$(echo "$dep_out" | jq -r '.limits[0].utilization')"
+    assert_eq "deepseek depleted sub" "depleted" "$(echo "$dep_out" | jq -r '.subscription')"
+
+    pos_out=$(DEEPSEEK_API_KEY="fake" DEEPSEEK_CURL_BIN="$td_bin/curl-positive" bash "$helper" 2>&1 || true)
+    assert_eq "deepseek positive text" '$5.25' "$(echo "$pos_out" | jq -r '.limits[0].text')"
+    assert_eq "deepseek positive util" "0" "$(echo "$pos_out" | jq -r '.limits[0].utilization')"
+    assert_eq "deepseek positive sub" "" "$(echo "$pos_out" | jq -r '.subscription')"
+
+    rm -rf "$td_bin"
+}
+
 # ---------------------------------------------------------------------------
 # Main - each test runs in its own sandboxed HOME to prevent cache leakage
 # ---------------------------------------------------------------------------
@@ -872,7 +1009,10 @@ run_test test_empty_reports
 run_test test_generic_zai
 run_test test_generic_kimi
 run_test test_generic_opencode
-
+run_test test_stale_cache_expiry
+run_test test_direct_zai_fallback
+run_test test_direct_opencode_go_fallback
+run_test test_deepseek_balance
 echo ""
 echo "Results: $PASS pass, $FAIL fail"
 [ "$FAIL" -eq 0 ] || exit 1
