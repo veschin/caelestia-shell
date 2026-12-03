@@ -14,7 +14,7 @@ Item {
     id: root
 
     required property var modelData
-    required property StyledTextField search
+    required property SearchBar search
     required property ScreenState screenState
 
     implicitHeight: Tokens.sizes.launcher.itemHeight

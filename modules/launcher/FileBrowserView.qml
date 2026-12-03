@@ -11,7 +11,7 @@ import qs.modules.launcher.services
 Item {
     id: root
 
-    required property StyledTextField search
+    required property SearchBar search
     required property ScreenState screenState
 
     readonly property var currentList: state === "grid" ? gridLoader.item : listLoader.item

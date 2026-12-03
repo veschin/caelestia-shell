@@ -15,7 +15,7 @@ FocusScope {
     property bool active: false
     property list<var> images: []
     property int currentIndex: 0
-    required property StyledTextField searchField
+    required property SearchBar searchField
     required property ScreenState screenState
 
     visible: active
