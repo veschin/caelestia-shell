@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -87,7 +86,6 @@ StyledRect {
                             animate: true
                             text: Icons.getVolumeIcon(Audio.volume, Audio.muted)
                             color: root.colour
-                            fontStyle: Tokens.font.icon.medium
                             fill: 1
                         }
                     }
@@ -102,7 +100,6 @@ StyledRect {
                             animate: true
                             text: Icons.getMicVolumeIcon(Audio.sourceVolume, Audio.sourceMuted)
                             color: root.colour
-                            fontStyle: Tokens.font.icon.medium
                             fill: 1
                         }
                     }
@@ -146,10 +143,10 @@ StyledRect {
                 }
             }
         }
-        // VPN status
+        // VPN status (local widget: no schema key backs it, so it is always shown)
         WrappedLoader {
             name: "vpn"
-            active: Config.bar.status?.showVpn !== false
+            active: true
 
             sourceComponent: Item {
                 id: vpnItem
@@ -194,143 +191,21 @@ StyledRect {
             }
         }
 
-        // Claude API limits
+        // AI provider limits popout
         WrappedLoader {
             name: "ailimits"
-            active: Config.bar.status?.showClaude !== false
+            active: true
 
             sourceComponent: Item {
-                id: claudeItem
-
-                property real fiveHourUtil: -1
-                property string resetsAt: ""
-                property real lastFetchTime: 0
-                property bool isLoading: false
-                property int tick: 0
-
-                readonly property color colour: {
-                    if (fiveHourUtil >= 80) return Colours.palette.m3error;
-                    if (fiveHourUtil >= 50) return Colours.palette.m3tertiary;
-                    return root.colour;
-                }
-
-                property string resetStr: {
-                    void(tick);
-                    return formatReset(resetsAt);
-                }
-
-                property string tooltipStr: {
-                    if (fiveHourUtil < 0)
-                        return isLoading ? "загрузка..." : "нет данных";
-                    if (fiveHourUtil === 0)
-                        return "лимиты свободны";
-                    return Math.round(fiveHourUtil) + "%" + (resetStr ? " | сброс через " + resetStr : "");
-                }
-
-                function shouldFetch(): bool {
-                    return Date.now() - lastFetchTime > 120000;
-                }
-
-                function formatReset(iso: string): string {
-                    if (!iso) return "";
-                    const diff = new Date(iso) - new Date();
-                    if (diff <= 0) return "скоро";
-                    const h = Math.floor(diff / 3600000);
-                    const m = Math.floor((diff % 3600000) / 60000);
-                    if (h > 0) return h + "ч " + m + "м";
-                    return m + "м";
-                }
-
-                function parseData(raw: string): void {
-                    try {
-                        const data = JSON.parse(raw);
-                        if (!data.error && data.five_hour) {
-                            fiveHourUtil = data.five_hour.utilization;
-                            resetsAt = data.five_hour.resets_at ?? "";
-                        }
-                    } catch (e) {}
-                }
-
-                implicitWidth: claudeIcon.implicitWidth
-                implicitHeight: claudeIcon.implicitHeight
+                implicitWidth: aiIcon.implicitWidth
+                implicitHeight: aiIcon.implicitHeight
 
                 MaterialIcon {
-                    id: claudeIcon
+                    id: aiIcon
 
                     anchors.centerIn: parent
                     text: "smart_toy"
-                    color: claudeItem.colour
-
-                    SequentialAnimation on opacity {
-                        running: claudeItem.isLoading
-                        loops: Animation.Infinite
-                        alwaysRunToEnd: true
-
-                        Anim {
-                            from: 1
-                            to: 0.3
-                            duration: Tokens.anim.durations.large
-                            easing: Tokens.anim.standardAccel
-                        }
-                        Anim {
-                            from: 0.3
-                            to: 1
-                            duration: Tokens.anim.durations.large
-                            easing: Tokens.anim.standardDecel
-                        }
-                    }
-                }
-
-                MouseArea {
-                    id: mouseArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    acceptedButtons: Qt.NoButton
-                    onContainsMouseChanged: {
-                        if (containsMouse && claudeItem.shouldFetch()) {
-                            claudeItem.isLoading = true;
-                            claudeProc.running = true;
-                        }
-                    }
-                }
-
-                // upstream removed the Tooltip control in v2.3; native attached ToolTip instead
-                ToolTip.text: claudeItem.tooltipStr
-                ToolTip.visible: mouseArea.containsMouse
-                ToolTip.delay: 400
-
-                FileView {
-                    path: Quickshell.env("HOME") + "/.cache/claude-limits.json"
-                    onLoaded: claudeItem.parseData(text())
-                    watchChanges: true
-                    onFileChanged: reload()
-                }
-
-                Timer {
-                    running: true
-                    repeat: true
-                    interval: 120000
-                    triggeredOnStart: true
-                    onTriggered: claudeProc.running = true
-                }
-
-                Timer {
-                    running: claudeItem.resetsAt !== ""
-                    repeat: true
-                    interval: 60000
-                    onTriggered: claudeItem.tick++
-                }
-
-                Process {
-                    id: claudeProc
-                    command: ["bash", Quickshell.env("HOME") + "/.local/bin/claude-limits.sh"]
-                    stdout: StdioCollector {
-                        onStreamFinished: {
-                            claudeItem.isLoading = false;
-                            claudeItem.lastFetchTime = Date.now();
-                            claudeItem.parseData(text);
-                        }
-                    }
+                    color: root.colour
                 }
             }
         }
